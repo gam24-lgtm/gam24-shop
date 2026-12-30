@@ -256,6 +256,8 @@ let last = 0; const loop = t => { requestAnimationFrame(loop); if (t - last > (c
 
 /* ───── 대사창과 메뉴 ───── */
 const ui = $('ui'); let timer = 0;
+/* 돌아가기는 어느 화면이든 맨 아래 같은 자리. 첫 화면에서만 숨긴다 */
+const bar = fn => { $('back').hidden = !fn; $('back').onclick = fn ? () => fn() : null; };
 const item = (t, fn, c = '') => el('button', { className: 'm ' + c, textContent: t, onclick: fn });
 function speak(box, lines) {
   clearInterval(timer); const full = lines.map(l => (l[0][0] === '*' ? '' : '* ') + l[0]), ps = full.map(() => el('p')); box.replaceChildren(...ps); box.setAttribute('aria-label', lines.map(l => l[0]).join(' ')); let i = 0, n = 0, wait = 0; feel(lines[0][1]);
@@ -265,8 +267,8 @@ function speak(box, lines) {
 function talkBox(lines, items, key) {
   const old = $('menu')?.dataset.k === key ? $('menu').scrollTop : 0, kb = document.activeElement?.matches?.(':focus-visible') && ui.contains(document.activeElement);
   const l = el('section', { id: 'line', className: 'box' }), m = el('nav', { id: 'menu', className: 'box' }, ...items); m.dataset.k = key;
-  const on = items[st.cur[key] || 0]; items.forEach((b, i) => { b.classList.toggle('on', b === on); if (!b.classList.contains('back')) b.addEventListener('click', () => { st.cur[key] = i; items.forEach(x => x.classList.toggle('on', x === b)); }, true); });
-  view(''); ui.replaceChildren(l, m); m.scrollTop = old; if (kb) on.focus(); speak(l, lines);
+  const on = items[st.cur[key] || 0]; items.forEach((b, i) => { b.classList.toggle('on', b === on); b.addEventListener('click', () => { st.cur[key] = i; items.forEach(x => x.classList.toggle('on', x === b)); }, true); });
+  view(''); bar(key !== 'home' && (() => go.home())); ui.replaceChildren(l, m); m.scrollTop = old; if (kb) on.focus(); speak(l, lines);
 }
 /* 화면 배치: 쪽지를 쓰는 화면은 가게 그림을 줄이고 글 칸을 넓힌다 */
 function view(c, form) { ui.className = c; if ($('game').classList.contains('form') !== !!form) { $('game').classList.toggle('form', !!form); size(); } }
@@ -282,15 +284,15 @@ const chip = (t, on, fn) => { const b = el('button', { type: 'button', className
 const one = b => b.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
 const head = (x, own) => el('div', { className: 'nh' }, el('b', { textContent: x.kind }), own ? el('small', { textContent: x.a ? (x.open ? '게시판에 공개됨' : '나만 보임') : '답변 전' }) : '');
 function sheet(mode, title, pos = 4, back = () => go.mail(), demo = !MAIL_API) {
-  st.mode = mode; at(pos); clearInterval(timer); typing = false; feel('talk'); view('wide one', true); const f = el('div', { className: 'sheet' });
-  ui.replaceChildren(el('section', { id: 'info', className: 'box' }, el('header', {}, el('h2', { textContent: title }), item('돌아가기', back, 'back')), !demo ? '' : el('p', { className: 'demo', textContent: '시안이에요. 쪽지가 실제로 저장되거나 전달되지 않아요.' }), f)); return f;
+  st.mode = mode; at(pos); clearInterval(timer); typing = false; feel('talk'); view('wide one', true); bar(back); const f = el('div', { className: 'sheet' });
+  ui.replaceChildren(el('section', { id: 'info', className: 'box' }, el('h2', { textContent: title }), !demo ? '' : el('p', { className: 'demo', textContent: '시안이에요. 쪽지가 실제로 저장되거나 전달되지 않아요.' }), f)); return f;
 }
 const shown = () => pics(st.album).filter(p => !st.work || p.w === st.work);
 const pics = t => GALLERY.find(x => x.t === t)?.pics || [];
 const go = { 
   home(lines) { st.mode = 'home'; talkBox(lines || more(), [item('구경하기', () => go.buy(st.sel)), item('갤러리', () => go.gallery()), item('작업 현황', go.save), item('말 걸기', () => go.talk()), item('문의하기', go.mail), item('나가기', go.bye)], 'home'); },
-  talk(lines, q) { st.mode = 'talk'; at(3); if (q !== undefined) st.cur.talk = q; talkBox(lines || [['어 말해', 'talk'], ['포도 얘기면 안 들림', 'sus']], [...TALK.map(([q, a]) => item(q, () => go.talk(a === GRAPE ? grape() : a))), item('돌아가기', () => go.home(), 'back')], 'talk'); },
-  mail(lines) { if (!MAIL_API) { st.mode = 'mail'; at(4); return talkBox([['우체통 아직 조립 중', 'look'], ['조금만 기다려', 'happy']], [item('돌아가기', () => go.home(), 'back')], 'mail'); } st.mode = 'mail'; at(4); talkBox(Array.isArray(lines) ? lines : [['할 말 있으면 여기 넣어', 'hi'], ['이름은 안 써도 됨', 'talk']], [item('쪽지 쓰기', go.write), item('답변 게시판', go.board), item('내 쪽지 확인', () => go.check()), item('돌아가기', () => go.home(), 'back')], 'mail'); },
+  talk(lines, q) { st.mode = 'talk'; at(3); if (q !== undefined) st.cur.talk = q; talkBox(lines || [['어 말해', 'talk'], ['포도 얘기면 안 들림', 'sus']], [...TALK.map(([q, a]) => item(q, () => go.talk(a === GRAPE ? grape() : a)))], 'talk'); },
+  mail(lines) { if (!MAIL_API) { st.mode = 'mail'; at(4); return talkBox([['우체통 아직 조립 중', 'look'], ['조금만 기다려', 'happy']], [], 'mail'); } st.mode = 'mail'; at(4); talkBox(Array.isArray(lines) ? lines : [['할 말 있으면 여기 넣어', 'hi'], ['이름은 안 써도 됨', 'talk']], [item('쪽지 쓰기', go.write), item('답변 게시판', go.board), item('내 쪽지 확인', () => go.check())], 'mail'); },
   write() {
     const d = { kind: KINDS[0] }, f = sheet('write', '쪽지 쓰기');
     const ta = el('textarea', { id: 'msg', maxLength: 500, rows: 5, placeholder: '하고 싶은 말' }), n = el('small', { textContent: '0 / 500' }), err = el('p', { className: 'err', role: 'alert' }); ta.oninput = () => { n.textContent = `${ta.value.length} / 500`; err.textContent = ''; };
@@ -330,7 +332,8 @@ const go = {
   },
   save() {
     st.mode = 'save'; at(2); feel('talk'); clearInterval(timer); typing = false; view('wide');
-    ui.replaceChildren(el('section', { className: 'box' }, el('div', { textContent: '* 저 안에서 파는 중. 헬멧은 그냥 멋임' })), el('section', { className: 'box' }, ...SLOTS.map(s => el('div', { className: 'slot' }, el('h2', {}, s.t, marks(s.safe, s.un)), el('p', {}, el('b', { textContent: s.s })), el('p', { textContent: s.d }), pics('작업 중').some(p => p.w === s.w) ? el('button', { className: 'b see', textContent: '그림 보기', onclick: () => go.gallery('작업 중', s.w) }) : '')), item('돌아가기', () => go.home(), 'back')));
+    ui.replaceChildren(el('section', { className: 'box' }, el('div', { textContent: '* 저 안에서 파는 중. 헬멧은 그냥 멋임' })), el('section', { className: 'box' }, ...SLOTS.map(s => el('div', { className: 'slot' }, el('h2', {}, s.t, marks(s.safe, s.un)), el('p', {}, el('b', { textContent: s.s })), el('p', { textContent: s.d }), pics('작업 중').some(p => p.w === s.w) ? el('button', { className: 'b see', textContent: '그림 보기', onclick: () => go.gallery('작업 중', s.w) }) : ''))));
+    bar(() => go.home());
   },
   buy(i, who = 0) {
     const keep = st.mode === 'buy' ? $('list').scrollTop : null; Object.assign(st, { mode: 'buy', sel: i, who }); at(0); clearInterval(timer); typing = false; const w = WORKS[i], n = w.cast.length;
@@ -338,7 +341,7 @@ const go = {
     const row = el('div', { id: 'who' }); if (n > 1) row.append(el('button', { textContent: '◀', ariaLabel: '이전 캐릭터', onclick: () => turn(-1) }), nm, el('button', { textContent: '▶', ariaLabel: '다음 캐릭터', onclick: () => turn(1) })); else { row.append(nm); row.style.cssText = 'min-height:44px;justify-content:center'; }
     const b = el('div', { id: 'go' }), a = (h, t, c) => b.append(el('a', { className: 'b ' + c, href: h, target: '_blank', rel: 'noopener', textContent: t })); if (w.safe) a(w.safe, 'ALL 버전', 'sfb'); if (w.un) a(w.un, '+19 버전', 'ufb'); if (w.wait) b.append(el('span', { textContent: w.wait }));
     const ls = WORKS.map((v, k) => { const e = item(v.t, () => go.buy(k), k === i ? 'on' : ''); e.append(marks(v.safe || v.wait, v.un || v.wait)); e.setAttribute('aria-current', k === i); return e; });
-    view('wide buy'); ui.replaceChildren(el('section', { id: 'info', className: 'box' }, el('header', {}, el('h2', { textContent: w.t }), item('돌아가기', () => go.home(), 'back')), el('p', { textContent: w.line }), row, el('p', { className: 'pitch', textContent: '* ' + PITCH[w.id][0] }), b), el('nav', { id: 'list', className: 'box' }, ...ls));
+    view('wide buy'); bar(() => go.home()); ui.replaceChildren(el('section', { id: 'info', className: 'box' }, el('h2', { textContent: w.t }), el('p', { textContent: w.line }), row, el('p', { className: 'pitch', textContent: '* ' + PITCH[w.id][0] }), b), el('nav', { id: 'list', className: 'box' }, ...ls));
     feel(PITCH[w.id][1]); name(); if (keep !== null) $('list').scrollTop = keep; else ls[i].scrollIntoView({ block: 'nearest' });
   }
 }; let pick = () => { };
@@ -354,7 +357,7 @@ cv.onclick = e => {
 addEventListener('keydown', e => {
   if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   if (e.code === 'Escape' && st.mode !== 'home') return go.home(); const d = { ArrowDown: 1, ArrowUp: -1 }[e.code]; if (!d) { if (st.mode === 'buy' && /^Arrow(Left|Right)$/.test(e.code)) { const n = WORKS[st.sel].cast.length; pick((st.who + (e.code === 'ArrowLeft' ? n - 1 : 1)) % n); } return; }
-  const b = [...ui.querySelectorAll('button,a')], k = b.indexOf(document.activeElement); e.preventDefault(); b[(k + d + b.length) % b.length]?.focus();
+  const b = [...ui.querySelectorAll('button,a'), ...$('back').hidden ? [] : [$('back')]], k = b.indexOf(document.activeElement); e.preventDefault(); b[(k + d + b.length) % b.length]?.focus();
 });
 addEventListener('resize', size); size(); feel('talk'); document.fonts?.load('700 22px G', '갬24 상점').then(size, () => { });
 const h = self.claude?.hot; h?.snapshot?.(() => st); const boot = d => { if (d) { st.cur = d.cur || {}; st.tab = d.tab; st.album = d.album; st.work = d.work; } boot2(d); }, boot2 = d => d && d.mode === 'buy' ? go.buy(d.sel, d.who) : d && d.mode !== 'home' && go[d.mode] ? go[d.mode]() : go.home(HELLO[Math.random() * HELLO.length | 0]); h?.ready ? h.ready(boot) : boot(h?.data);

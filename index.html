@@ -12,7 +12,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.6 G,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 [hidden]{display:none!important}
-#game{height:100%;width:min(780px,100%);margin:auto;display:grid;grid-template:46% minmax(0,1fr)/minmax(0,1fr)}
+#game{height:100%;width:min(780px,100%);margin:auto;display:grid;grid-template:46% minmax(0,1fr) auto/minmax(0,1fr)}
 #top{position:relative;overflow:hidden;background:#d98f86}
 #scene{position:absolute;left:0;bottom:0;image-rendering:pixelated;cursor:pointer}
 #tag{position:absolute;transform:translate(-50%,-100%);background:var(--bg);padding:1px 8px;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none}
@@ -28,17 +28,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--grape);outline-offs
 .m:focus-visible::before,.m.on::before{visibility:visible}.box:has(.m:focus-visible) .m.on:not(:focus-visible)::before{visibility:hidden}
 #menu small{display:block;padding:8px 4px 0 24px;color:var(--dim);font-size:14px}
 #ui.wide{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
-#info header{display:flex;justify-content:space-between;align-items:center;gap:10px}#info header button{flex:none;font-size:14px;margin:-6px -4px -6px 0}#info header .back::before{display:none}.pitch{color:var(--dim)}#info h2{margin:0;font-size:18px;line-height:1.4}#info p{margin:2px 0 6px;font-size:15px;line-height:1.5}
+.pitch{color:var(--dim)}#info h2{margin:0;font-size:18px;line-height:1.4}#info p{margin:2px 0 6px;font-size:15px;line-height:1.5}
 #who{display:flex;align-items:center;justify-content:space-between;border-block:2px dotted #5b4c5e}#who button{min-width:48px;justify-content:center}#who b{color:var(--leaf);text-align:center}
 #go{display:flex;gap:8px;margin-top:10px}#go>*{flex:1;justify-content:center;text-align:center}
 a.m{font:inherit;color:var(--ink);width:100%;min-height:44px;padding:6px 4px;display:flex;align-items:center;gap:8px;text-decoration:none}a.m:focus-visible{outline:2px solid var(--grape);outline-offset:-2px}
 a.b{border:2px solid var(--ink);padding:8px 12px;justify-content:center}a.b:active{background:var(--ink);color:var(--bg)}a.un{border-color:var(--grape);color:#c9a6ff}#go span{border:2px dashed var(--dim);color:var(--dim);padding:8px}
 #list{padding:4px 8px}#list button{width:100%}#list .on{font-weight:700}
-.back{color:var(--dim)}
+#back{margin:0 10px 10px;border:3px solid var(--ink);justify-content:center;padding:4px 14px;min-height:48px}#back::before{content:"";width:0;border:7px solid transparent;border-right-color:var(--grape);border-left:0}#back:active{background:var(--ink);color:var(--bg)}
 .slot{border-bottom:2px dotted #5b4c5e;padding:8px 4px}.slot h2{font-size:17px;margin:0}.slot p{margin:0;font-size:15px}.slot b{color:var(--leaf)}
 @media(min-width:680px){#ui.wide.buy{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.15fr)}#ui.buy #list{order:-1}}
-@media(max-height:700px){#game{grid-template-rows:40% minmax(0,1fr)}.buy .pitch{display:none}.buy .box{padding-block:8px}}
-#game.form{grid-template-rows:30% minmax(0,1fr)}#ui.one{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+@media(max-height:700px){#game{grid-template-rows:40% minmax(0,1fr) auto}.buy .pitch{display:none}.buy .box{padding-block:8px}}
+#game.form{grid-template-rows:30% minmax(0,1fr) auto}#ui.one{grid-template:minmax(0,1fr)/minmax(0,1fr)}
 .sheet{display:grid;gap:10px;align-content:start}#info .demo{color:var(--leaf);font-size:14px;margin:4px 0 10px}#info .sheet p{margin:0;white-space:pre-wrap}
 textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:#1a1320;border:2px solid var(--dim);border-radius:0;padding:10px;min-height:44px;resize:vertical}textarea:focus,input:focus{outline:2px solid var(--grape);outline-offset:0}::placeholder{color:#8f8290}
 .sheet small{color:var(--dim);font-size:14px}.chips,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.chip{border:2px solid var(--dim);padding:4px 12px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip:disabled{opacity:.45;cursor:default}
@@ -49,6 +49,6 @@ textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:#1
 .marks{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle;flex:none}.marks i{font-style:normal;font-weight:700;font-size:12px;line-height:1;padding:3px 5px;color:#0c0810}.sf{background:#4be05c}.uf{background:#ff5a62}#list .marks{margin-left:auto}
 a.sfb{border-color:#4be05c;color:#7df08a}a.ufb{border-color:#ff5a62;color:#ff9aa0}.see{min-height:44px;font-size:14px;margin:6px 0 4px;padding:4px 12px}.sub .chip{font-size:14px}.pic img{object-position:50% 20%}a.go{border-color:var(--leaf);color:var(--leaf)}
 </style></head><body>
-<main id="game"><div id="top"><canvas id="scene" role="img" aria-label="땅속 상점. 포도를 등에 진 까만 개미가 계산대 위에 서 있어요"></canvas><div id="snd"><button id="bgm" type="button"></button><button id="sfx" type="button"></button></div><div id="tag" hidden></div><div id="say" class="say" aria-hidden="true" hidden></div><div id="say2" class="say" aria-hidden="true" hidden></div></div><div id="ui"></div></main>
-<script src="sprites.js"></script><script src="works.js"></script><script src="mail.js"></script><script src="sfx.js"></script><script src="shop.js"></script><script src="bgm.js"></script>
+<main id="game"><div id="top"><canvas id="scene" role="img" aria-label="땅속 상점. 포도를 등에 진 까만 개미가 계산대 위에 서 있어요"></canvas><div id="snd"><button id="bgm" type="button"></button><button id="sfx" type="button"></button></div><div id="tag" hidden></div><div id="say" class="say" aria-hidden="true" hidden></div><div id="say2" class="say" aria-hidden="true" hidden></div></div><div id="ui"></div><button id="back" class="back" type="button" hidden>돌아가기</button></main>
+<script src="sprites.js?v=a6b72f7d"></script><script src="works.js?v=580bb165"></script><script src="mail.js?v=c2416f50"></script><script src="sfx.js?v=89d7af73"></script><script src="shop.js?v=ea25994b"></script><script src="bgm.js?v=1245be74"></script>
 </body></html>

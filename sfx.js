@@ -30,7 +30,7 @@ const sfx = (() => {
   b.onclick = () => { on = !on; try { localStorage.setItem('gam24sfx', on ? '1' : '0'); } catch { } show(); say('tap'); };
   /* 브라우저는 손님이 한 번 누른 다음부터 소리를 허락한다 */
   addEventListener('click', e => {
-    if (!on) return; if (!ctx) ctx = new (window.AudioContext || webkitAudioContext)(); const q = e.target.closest?.('#ui button,#ui a'), go = () => { if (q) say(q.classList.contains('back') ? 'back' : 'tap'); }; ctx.state === 'running' ? go() : ctx.resume().then(go);
+    if (!on) return; if (!ctx) ctx = new (window.AudioContext || webkitAudioContext)(); const q = e.target.closest?.('#ui button,#ui a,#back'), go = () => { if (q) say(q.classList.contains('back') ? 'back' : 'tap'); }; ctx.state === 'running' ? go() : ctx.resume().then(go);
   }, true);
   return say;
 })();
