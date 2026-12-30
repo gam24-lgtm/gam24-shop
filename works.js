@@ -65,6 +65,7 @@ const GALLERY = [
     { s: '메이드복', src: 'gallery/b-ada2b1db-maid.webp', t: '오니즈카 쿄스케', w: '오멘' },
     { s: '메이드복', src: 'gallery/b-c19a18f8-maid.webp', t: '오니즈카 시즈마', w: '오멘' },
     { s: '메이드복', src: 'gallery/b-cecc6fd5-maid.webp', t: '사이퍼', w: '녹턴' },
+    { s: '메이드복', src: 'gallery/b-8343df28-maid.webp', t: '엠버', w: '녹턴' },
     { s: '메이드복', src: 'gallery/b-vesper-maid.webp', t: '베스퍼', w: '녹턴' },
     { s: '메이드복', src: 'gallery/b-2f96be5b-maid.webp', t: '세인트', w: '녹턴' },
     { s: '메이드복', src: 'gallery/b-raze-maid.webp', t: '레이즈', w: '녹턴' },
