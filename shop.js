@@ -322,6 +322,7 @@ const go = {
     const f = sheet('gallery', '갤러리', 1, () => go.home(), false), ws = [...new Set(cur.pics.map(p => p.w).filter(Boolean))]; if (!ws.includes(st.work)) st.work = ''; const l = shown();
     f.append(el('div', { className: 'chips', role: 'group', ariaLabel: '앨범 고르기' }, ...GALLERY.map(x => chip(x.t, x === cur, () => go.gallery(x.t)))));
     if (ws.length > 1 && !cur.fold) f.append(el('div', { className: 'chips sub', role: 'group', ariaLabel: '작품별로 보기' }, ...['', ...ws].map(v => chip(v || '전체', v === st.work, () => go.gallery(cur.t, v)))));
+    const sub = f.querySelector('.sub'), on = sub?.querySelector('[aria-pressed=true]'); if (on) sub.scrollLeft = on.offsetLeft - sub.offsetLeft - 60; /* 작품 탭은 한 줄로 옆으로 밀고, 고른 탭이 늘 보이게 */
     const isOpen = s => st.open[cur.t + s] ?? s === sets(l)[0]; /* 테마는 첫 번째만 펼친 채로 시작 */
     const soon = () => el('div', { className: 'pic none' }, ant(), el('span', { textContent: '업로드 예정' }));
     const card = p => el('button', { className: 'pic', ariaLabel: nameOf(p) + ' 크게 보기', onclick: () => { st.scroll = $('info').scrollTop; go.pic(l.filter(x => x.src).indexOf(p)); } }, el('img', { src: p.src, alt: '', loading: 'lazy' }), el('span', { textContent: p.t }));
