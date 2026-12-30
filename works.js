@@ -50,6 +50,12 @@ const GALLERY = [
     { s: '바니복', src: 'gallery/b-kyou-bunny.webp', t: '쿄우', w: '쿄우모 스키' },
     { s: '바니복', src: 'gallery/b-jaehyuk-bunny.webp', t: '정재혁', w: '겨울이 왔다' },
     { s: '메이드복', src: 'gallery/b-kyou-maid.webp', t: '쿄우', w: '쿄우모 스키' },
-    { s: '메이드복', src: 'gallery/b-jaehyuk-maid.webp', t: '정재혁', w: '겨울이 왔다' }
+    { s: '메이드복', src: 'gallery/b-jaehyuk-maid.webp', t: '정재혁', w: '겨울이 왔다' },
+    { s: '메이드복', src: 'gallery/b-vesper-maid.webp', t: '베스퍼', w: '녹턴' },
+    { s: '메이드복', src: 'gallery/b-raze-maid.webp', t: '레이즈', w: '녹턴' },
+    { s: '메이드복', src: 'gallery/b-vex-maid.webp', t: '벡스', w: '녹턴' },
+    { s: '메이드복', src: 'gallery/b-hex-maid.webp', t: '헥스', w: '녹턴' },
+    { s: '메이드복', src: 'gallery/b-rift-maid.webp', t: '리프트', w: '녹턴' },
+    { s: '메이드복', src: 'gallery/b-ghost-maid.webp', t: '고스트', w: '녹턴' }
   ] }
 ];
