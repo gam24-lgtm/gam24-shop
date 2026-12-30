@@ -1,0 +1,46 @@
+/* 작품 정보는 이 파일만 고치면 된다. line = 크랙에 등록된 한 줄 소개(tmp:1 이면 임시 문구) */
+const C = 'https://crack.wrtn.ai/detail/';
+const WORKS = [
+  { id: 'dotchi', t: '돗치가 스키？', line: '멘헤라 지뢰계 쌍둥이의 사랑이란···', cast: ['yuu', 'akira'], glow: '#ff5c86', safe: C + '6a78577eacbba73451e8c525', un: C + '6a6f43186c120562a8b86901',
+    say: ['검은 인형과 하얀 인형이 나란히 앉아 있다.', '하나만 집으려고 했는데, 둘 다 손에 딸려 왔다.'] },
+  { id: 'summer', t: '여름이었다', line: '전학 첫날부터 아는 얼굴이 넷이나. 여름이었다.', cast: ['jh18', 'sh18', 'sw18', 'yj18'], glow: '#7fd0ff', safe: C + '6aa3008f82bfcd84564dd78e',
+    say: ['교복 입은 인형 넷이 줄지어 앉아 있다.', '어디선가 매미 소리가 난다. 지금은 겨울인데.'] },
+  { id: 'echo', t: '공명률 100%', line: '운명은 한 명이라며?', cast: ['taeyoon', 'doyoon', 'jaeha', 'ian', 'woojin'], glow: '#ffb35c', safe: C + '6b02af39416e3a89bf131b75', un: C + '6af16ca4b2ac591a22307243',
+    say: ['손을 뻗자 인형 다섯이 동시에 이쪽을 봤다.', '운명이 다섯이면, 그건 그냥 줄 서기 아닌가?'] },
+  { id: 'kyou', t: '쿄우모 스키？ ～영업은 완벽，연애는 불량！～', line: '사랑 파는 건 선수, 하는 건 초짜!', cast: ['kyou'], glow: '#ffd24a', un: C + '6af5f3c25f91f85387cca3bd',
+    say: ['인형 앞에 작은 샴페인 잔이 놓여 있다.', '계산서도 놓여 있다. 못 본 걸로 했다.'] },
+  { id: 'taomi', t: '곰에게서 살아남기：대숲편', line: '복숭아 주면 옆자리도 주지~?', cast: ['taomi'], glow: '#a6e06a', safe: C + '6b043a418758ad1685e3d554', un: C + '6b043818454f8d5479505703',
+    say: ['삿갓 쓴 인형에게서 복숭아 냄새가 난다.', '살아남아야 하는 건 이쪽인데, 인형이 먼저 드러누웠다.'] },
+  { id: 'winter', t: '겨울이 왔다', line: '9년 만의 동창회, 다시 만난 넷. 겨울이 왔다.', cast: ['jh27', 'sh27', 'sw27', 'yj27'], glow: '#cfe4ff', safe: C + '6b0f83e114e3f49bc8a2fdc5', un: C + '6b0f835adbb8cb17499a7db4',
+    say: ['맞은편 교복 인형들과 얼굴이 똑같다.', '아홉 살 더 먹었을 뿐인데 다들 눈을 못 마주친다.'] },
+  { id: 'omen', t: '트릴레마：오멘（흉조）', line: '눈먼 형과 말 없는 동생의 장부에 당신 이름이 적혔다.', cast: ['kyosuke', 'shizuma'], glow: '#ff5a4a', un: C + '6b14eab520eb2f5d3906cdd5',
+    say: ['붉은 머리 인형 둘. 하나는 웃고, 하나는 말이 없다.', '발밑의 장부에 방금 내 이름이 적혔다.'] },
+  { id: 'nocturne', t: '녹턴：NOCTURNE', line: '빛이 무기인 도시, 해가 지면 주인이 바뀐다.', cast: ['cipher', 'ember', 'vesper', 'saint', 'raze', 'vex', 'hex', 'moss', 'rift', 'ghost'], glow: '#8a6bff', safe: C + '6b1d70cc286b5d10eab1bd0a', un: C + '6b1ade317f54db6cd9d6723a',
+    say: ['어둠 속에 웃는 입만 떠 있다.', '랜턴을 가까이 대자, 입이 한 걸음 물러났다.'] },
+  { id: 'ilchon', t: '일촌 신청을 수락하시겠습니까？', line: '♡얼zzБ♡ ュ놈에게 일촌신청○l 왔⊂ト?! ○_○;;', cast: ['woobin'], glow: '#ff9a4a', safe: C + '6b242976a21c991b35ffbc08',
+    say: ['빨간 목도리 인형이 딴청을 피우고 있다.', '손에 쥔 쪽지에 F5라고 열두 번 적혀 있다.'] },
+  { id: 'jiok', t: '＝惡道＝지옥도：地獄道', line: '재판 열 번. 판사는 전부 죄인.', cast: ['jingwang', 'chogang', 'songje', 'ogwan', 'yeomra', 'byeonseong', 'taesan', 'pyeongdeung', 'dosi', 'odo'], glow: '#ff3d2e', wait: '1월 1일 자정 공개',
+    say: ['인형 열이 순서대로 앉아 있다. 앞에는 「접수 전」 팻말.', '재판도 업무 시간이 있는 모양이다.'] }
+];
+/* 저장 기록 창 = 작업 현황 */
+const SLOTS = [
+  { t: '＝惡道＝지옥도：地獄道', s: '1월 1일 자정 공개', d: '다 만들었음. 문만 열면 됨', doll: 'jingwang' },
+  { t: '육도윤회：아귀도', s: '만드는 중', d: '프롬 다듬고 그림 뽑는 중', doll: 'muyeon' },
+  { t: '육도윤회：축생도', s: '아직 빈 파일', d: '아귀도 끝나면 얘 차례' }
+];
+
+/* 벽의 구멍 = 다음 작품. 새 작품을 준비할 때 여기만 바꾸면 된다
+   gags: water 물 / bubble 물방울 / say 말풍선 / tentacle 촉수 / peek 눈이 두리번   says: [구멍 속 말, 개미 표정(없으면 '')] */
+const NEXT = {
+  id: 'agwi', eyes: '#7de8dc', gags: ['water', 'say', 'bubble', 'tentacle', 'say', 'peek'],
+  /* 개미랑 하는 장난: stare 째려보기 / steal 포도 훔치기 / contest 눈싸움 / spit 물 뱉기 / beg 한 알만 / bump 시끄럽게 하기 / taste 개미 맛 / when 언제 나와 */
+  duets: ['stare', 'steal', 'contest', 'spit', 'beg', 'bump', 'taste', 'when'],
+  says: [['배고프다', 'look'], ['한 입만', 'sus'], ['......뭐 먹어?', 'look'], ['포도 냄새 난다', 'guard'], ['물 틀어놓은 거 나 아님', 'sus']]
+};
+
+/* 갤러리. 그림 파일을 gallery 폴더에 넣고 pics 에 { src: 'gallery/파일.webp', t: '제목', d: '한마디(없어도 됨)' } 를 더하면 된다
+   손님 누구나 보는 곳이라 세이프 그림만 넣는다 */
+const GALLERY = [
+  { t: '크리스마스', pics: [] },
+  { t: 'B컷', pics: [] }
+];
