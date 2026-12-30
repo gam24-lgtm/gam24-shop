@@ -21,11 +21,11 @@ const BGM = {
 {
   const b = document.getElementById('bgm'), mem = { get: () => { try { return localStorage.getItem('gam24bgm'); } catch { } }, set: v => { try { localStorage.setItem('gam24bgm', v); } catch { } } };
   let ctx, out, n = 0, next = 0, on = false, timer;
-  const show = () => { b.textContent = on ? '♪ 끄기' : '♪ 브금'; b.setAttribute('aria-pressed', on); };
+  const show = () => { b.textContent = on ? '브금 끄기' : '브금 켜기'; b.setAttribute('aria-pressed', on); };
   const tick = () => { if (ctx.state !== 'running') return; if (next < ctx.currentTime) next = ctx.currentTime + .08; while (next < ctx.currentTime + 1) next += BGM.bar(ctx, out, n++, next); };
   const set = v => { on = v; mem.set(v ? '1' : '0'); show(); if (v) { if (!ctx) { ctx = new (window.AudioContext || webkitAudioContext)(); out = ctx.createGain(); const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 5200; out.gain.value = 1.1; out.connect(f).connect(ctx.destination); } ctx.resume().then(tick); clearInterval(timer); timer = setInterval(tick, 250); } else { clearInterval(timer); ctx?.suspend(); } };
   b.onclick = () => set(!on); show();
   /* 지난번에 켜 뒀으면 처음 화면을 누를 때 다시 켠다(브라우저가 저절로 소리 나는 걸 막아서) */
-  if (mem.get() === '1') addEventListener('click', e => { if (!on && e.target !== b) set(true); }, { once: true });
+  if (mem.get() === '1') addEventListener('click', e => { if (!on && !e.target.closest?.('#snd')) set(true); }, { once: true });
   document.addEventListener('visibilitychange', () => { if (on && ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
 }

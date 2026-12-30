@@ -80,7 +80,7 @@ const EMO = {
   h: p => { p.rect(0, 1, 3, 3, '#ff3d6e'); p.rect(4, 1, 3, 3, '#ff3d6e'); p.rect(1, 3, 5, 2, '#ff3d6e'); p.rect(2, 5, 3, 1, '#ff3d6e'); p.px(3, 6, '#ff3d6e'); }, w: p => { p.px(3, 0, '#8fe4ff'); p.rect(2, 1, 3, 2, '#8fe4ff'); p.rect(1, 3, 5, 4, '#8fe4ff'); p.rect(2, 7, 3, 1, '#8fe4ff'); p.px(2, 4, '#fff'); },
   z: p => { p.rect(0, 0, 6, 1, '#fff6e4'); p.line(5, 1, 1, 5, '#fff6e4', 1); p.rect(0, 6, 6, 1, '#fff6e4'); }, x: p => { p.line(3, 0, 3, 3, '#e0304a'); p.line(0, 3, 3, 3, '#e0304a'); p.line(6, 0, 6, 3, '#e0304a'); p.line(6, 3, 9, 3, '#e0304a'); p.line(0, 6, 3, 6, '#e0304a'); p.line(3, 6, 3, 9, '#e0304a'); p.line(6, 6, 9, 6, '#e0304a'); p.line(6, 6, 6, 9, '#e0304a'); }
 }; for (const k in EMO) EMO[k] = draw(12, 12, p => { const o = { ...p, px: (x, y, c) => p.px(x + 1, y + 1, c), rect: (x, y, a, b, c) => p.rect(x + 1, y + 1, a, b, c), line: (a, b, c, d, e, t) => p.line(a + 1, b + 1, c + 1, d + 1, e, t) }; EMO[k](o); p.outline(O); });
-let mood = 'talk', since = 0, poked = 0; const feel = m => { mood = m; since = poked = performance.now(); };
+let mood = 'talk', since = 0, poked = 0; const feel = m => { if (m !== mood) sfx(m, typing ? .8 : .6); mood = m; since = poked = performance.now(); };
 const asleep = t => !typing && t - poked > 30000 && ['home', 'talk', 'bye'].includes(st.mode);
 /* 표정 하나 = 지금 시각의 자세, 몸 위치, 머리 위 표시 */
 function act(t) {
@@ -216,12 +216,17 @@ const DUET = {
   when: [[1700, 'up', '', '', '', '너 언제 나와?'], [1700, 'talk', 'half', '공사 중'], [1900, 'sus', 'half', '', '', '어제도 그랬잖아'], [1900, 'sus', 'left', '어제도 공사했어'], [1700, 'sad', 'half', '', '', '맞긴 해']]
 };
 function limb(x, y, L) { for (let i = 0; i < L; i++) { const a = Math.round(x + 10 + i * .8), b = Math.round(y + 2 + i * i / 26 + Math.sin(i / 3 + performance.now() / 300)); g.fillStyle = i % 5 === 2 ? '#e9f4ff' : '#9fb4ff'; const z = i > L - 6 ? 2 : 3; g.fillRect(a, b, z, z); } }
-function step(n, t) { const [, face, eye, text, , mine] = DUET[gag.k][n]; bub2.textContent = mine || ''; bub2.hidden = !mine; gag.n = n; gag.t0 = t; gag.eye = eye; if (face) { if (face !== mood) feel(face); gag.face = face; } bub.textContent = text || ''; bub.hidden = !text; }
+function step(n, t) { const [, face, eye, text, , mine] = DUET[gag.k][n]; bub2.textContent = mine || ''; bub2.hidden = !mine; gag.n = n; gag.t0 = t; gag.eye = eye; if (face) { if (face !== mood) feel(face); gag.face = face; } bub.textContent = text || ''; bub.hidden = !text; const mv = DUET[gag.k][n][4]; if (text) sfx('hole', .8); else if (mine) for (let i = 0; i < Math.min(6, mine.length); i++) setTimeout(() => sfx('voice', .8), i * 75); else if (mv === 'reach') sfx('tentacle', .7); else if (mv === 'spit') sfx('spit', .8); else if (eye === 'hide' && DUET[gag.k][n - 1]?.[2] !== 'hide') sfx('hide', .8); }
 function duet(t) {
-  const D = DUET[gag.k]; if (typing || !['home', 'talk'].includes(st.mode) || (gag.face && mood !== gag.face)) return stop(t); /* 손님이 말을 걸면 바로 그만둔다 */
+  const D = DUET[gag.k]; if (typing || (gag.mode ? gag.mode !== st.mode : !['home', 'talk'].includes(st.mode)) || (gag.face && mood !== gag.face)) return stop(t); /* 손님이 말을 걸면 바로 그만둔다 */
   if (t - gag.t0 > D[gag.n][0]) { if (gag.n + 1 >= D.length) return stop(t); step(gag.n + 1, t); }
-  const q = Math.min(1, (t - gag.t0) / D[gag.n][0]), m = D[gag.n][4], [x, y] = hole; if (m === 'reach') limb(x, y, Math.round(q * 24)); if (m === 'hold') limb(x, y, 24); if (m === 'back') limb(x, y, Math.round(24 * Math.max(0, 1 - q * 2.5)));
+  const q = Math.min(1, (t - gag.t0) / D[gag.n][0]), m = D[gag.n][4], [x, y] = hole || [0, 0]; if (m === 'reach') limb(x, y, Math.round(q * 24)); if (m === 'hold') limb(x, y, 24); if (m === 'back') limb(x, y, Math.round(24 * Math.max(0, 1 - q * 2.5)));
   if (m === 'spit') { g.fillStyle = '#8fe4ff'; const a = Math.round(x - 10 - q * 12), b = Math.round(y + 4 + q * q * 40); g.fillRect(a, b, 3, 4); g.fillRect(a + 1, b - 2, 1, 2); }
+}
+/* 개미를 누르면 화면은 그대로 두고 표정과 말풍선으로만 반응한다 */
+function react(lines) {
+  if (typing) $('line')?.click(); const t = performance.now(); if (gag?.on) stop(t); mood = '';
+  DUET.react = lines.map(([a, f]) => [Math.max(1400, 800 + a.length * 90), f, '', '', '', a]); gag = { k: 'react', at: t, on: true, duet: true, mode: st.mode }; step(0, t);
 }
 function stop(t) { const f = gag.face; gag.on = false; bub.hidden = bub2.hidden = true; gagAt = t + 6000 + Math.random() * 7000; if (f && mood === f && !typing) feel('talk'); }
 let lastDuet = '', turn = 0;
@@ -233,16 +238,18 @@ function startDuet(k) {
 function startGag(k = NEXT.gags[Math.random() * NEXT.gags.length | 0]) {
   if (ONLY && DUET[ONLY]) return startDuet(ONLY); if (!ONLY && turn++ % 2 === 0 && startDuet()) return; if (!k) return;
   if (gag?.k === k && NEXT.gags.length > 1) k = NEXT.gags[(NEXT.gags.indexOf(k) + 1) % NEXT.gags.length];
-  gag = { k, at: performance.now(), on: true }; const [text, face] = k === 'say' ? NEXT.says[Math.random() * NEXT.says.length | 0] : ['', GAG[k][2]]; bub.textContent = text; bub.hidden = !text;
+  gag = { k, at: performance.now(), on: true }; const [text, face] = k === 'say' ? NEXT.says[Math.random() * NEXT.says.length | 0] : ['', GAG[k][2]]; bub.textContent = text; bub.hidden = !text; sfx(text ? 'hole' : k, .7);
   if (face && !typing && !asleep(performance.now()) && ['home', 'talk'].includes(st.mode)) { feel(face); gag.face = face; }
 }
 function drawGag(t) {
-  if (!hole || $('game').classList.contains('form')) { bub.hidden = bub2.hidden = true; return; }
+  const mine = gag?.on && gag.k === 'react';
+  if (!mine && (!hole || $('game').classList.contains('form'))) { bub.hidden = bub2.hidden = true; return; }
   if (!gag?.on) { if (t > gagAt && !document.hidden) startGag(); if (!gag?.on) return; }
   if (gag.duet) duet(t); else {
-  const e = t - gag.at, d = GAG[gag.k][0]; if (e > d) { gag.on = false; bub.hidden = true; gagAt = t + 7000 + Math.random() * 8000; if (gag.face && mood === gag.face && !typing) feel('talk'); return; }
-  GAG[gag.k][1](calm ? d * .45 : e, ...hole); }
-  if (!bub2.hidden) { const w = bub2.offsetWidth / 2 + 4; bub2.style.left = Math.max(w, ((W >> 1) - 17) * S) + 'px'; bub2.style.top = (H - 38 - (mood === 'small' ? 30 : mood === 'stomp' ? 56 : 52)) * S + 'px'; }
+    const e = t - gag.at, d = GAG[gag.k][0]; if (e > d) { gag.on = false; bub.hidden = true; gagAt = t + 7000 + Math.random() * 8000; if (gag.face && mood === gag.face && !typing) feel('talk'); return; }
+    GAG[gag.k][1](calm ? d * .45 : e, ...hole);
+  }
+  if (!bub2.hidden) { const w = bub2.offsetWidth / 2 + 4; bub2.style.left = Math.max(w, ((W >> 1) - 17) * S) + 'px'; bub2.style.top = Math.max(bub2.offsetHeight + 4, (H - 38 - lift - (mood === 'small' ? 30 : mood === 'stomp' ? 56 : mood === 'flop' ? 70 : 52)) * S) + 'px'; }
   if (!bub.hidden) { const w = bub.offsetWidth / 2 + 4; bub.style.left = Math.max(w, Math.min(W * S - w, hole[0] * S)) + 'px'; bub.style.top = Math.max(bub.offsetHeight + 4, (hole[1] - 7) * S) + 'px'; }
 }
 let last = 0; const loop = t => { requestAnimationFrame(loop); if (t - last > (calm ? 200 : 70)) { last = t; frame(t); } };
@@ -253,7 +260,7 @@ const item = (t, fn, c = '') => el('button', { className: 'm ' + c, textContent:
 function speak(box, lines) {
   clearInterval(timer); const full = lines.map(l => (l[0][0] === '*' ? '' : '* ') + l[0]), ps = full.map(() => el('p')); box.replaceChildren(...ps); box.setAttribute('aria-label', lines.map(l => l[0]).join(' ')); let i = 0, n = 0, wait = 0; feel(lines[0][1]);
   const end = () => { clearInterval(timer); if (typing) { typing = false; if (mood !== lines.at(-1)[1]) feel(lines.at(-1)[1]); } ps.forEach((p, k) => p.textContent = full[k]); }; typing = true; box.onclick = end; if (calm) return end();
-  timer = setInterval(() => { if (wait) { if (!--wait) { typing = true; feel(lines[i][1]); } return; } ps[i].textContent = full[i].slice(0, ++n); if (n >= full[i].length) { i++; n = 0; if (i >= full.length) end(); else { typing = false; wait = 14; } } }, 34);
+  timer = setInterval(() => { if (wait) { if (!--wait) { typing = true; feel(lines[i][1]); } return; } ps[i].textContent = full[i].slice(0, ++n); if (/[가-힣ㄱ-ㅎㅏ-ㅣ\w]/.test(full[i][n - 1])) sfx(full[i][0] === '*' && full[i][1] !== ' ' ? 'act' : 'voice'); if (n >= full[i].length) { i++; n = 0; if (i >= full.length) end(); else { typing = false; wait = 14; } } }, 34);
 }
 function talkBox(lines, items, key) {
   const old = $('menu')?.dataset.k === key ? $('menu').scrollTop : 0, kb = document.activeElement?.matches?.(':focus-visible') && ui.contains(document.activeElement);
@@ -269,6 +276,8 @@ const HELLO = [
   [['오 손님이다', 'wide'], ['*더듬이 정리하며*', 'look'], ['어서와', 'happy']]
 ], MORE = [[['또 머 볼래', 'talk']], [['나 신경 쓰지 말고 봐', 'talk'], ['*신경 쓰며*', 'look']], [['아 다리 저려', 'melt'], ['여섯 개 다', 'melt']], [['구경만 하고 가도 됨', 'happy'], ['진짜임', 'sad']], [['진짜 안 고를 거야?', 'sus']]]; let hi = 0, gp = 0, pk = 0; const grape = () => GRAPE[gp++ % GRAPE.length], more = () => MORE[hi++ % MORE.length];
 const at = i => st.cur.home = i;
+/* ALL(셒) 초록, +19(언셒) 빨강 마크 */
+const marks = (safe, un) => el('span', { className: 'marks' }, ...safe ? [el('i', { className: 'sf', textContent: 'ALL', title: '전체 이용가' })] : [], ...un ? [el('i', { className: 'uf', textContent: '+19', title: '성인용' })] : []);
 const chip = (t, on, fn) => { const b = el('button', { type: 'button', className: 'chip', textContent: t, onclick: () => fn(b) }); b.setAttribute('aria-pressed', on); return b; };
 const one = b => b.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
 const head = (x, own) => el('div', { className: 'nh' }, el('b', { textContent: x.kind }), own ? el('small', { textContent: x.a ? (x.open ? '게시판에 공개됨' : '나만 보임') : '답변 전' }) : '');
@@ -276,6 +285,8 @@ function sheet(mode, title, pos = 4, back = () => go.mail(), demo = !MAIL_API) {
   st.mode = mode; at(pos); clearInterval(timer); typing = false; feel('talk'); view('wide one', true); const f = el('div', { className: 'sheet' });
   ui.replaceChildren(el('section', { id: 'info', className: 'box' }, el('header', {}, el('h2', { textContent: title }), item('돌아가기', back, 'back')), !demo ? '' : el('p', { className: 'demo', textContent: '시안이에요. 쪽지가 실제로 저장되거나 전달되지 않아요.' }), f)); return f;
 }
+const shown = () => pics(st.album).filter(p => !st.work || p.w === st.work);
+const pics = t => GALLERY.find(x => x.t === t)?.pics || [];
 const go = { 
   home(lines) { st.mode = 'home'; talkBox(lines || more(), [item('구경하기', () => go.buy(st.sel)), item('갤러리', () => go.gallery()), item('작업 현황', go.save), item('말 걸기', () => go.talk()), item('문의하기', go.mail), item('나가기', go.bye)], 'home'); },
   talk(lines, q) { st.mode = 'talk'; at(3); if (q !== undefined) st.cur.talk = q; talkBox(lines || [['어 말해', 'talk'], ['포도 얘기면 안 들림', 'sus']], [...TALK.map(([q, a]) => item(q, () => go.talk(a === GRAPE ? grape() : a))), item('돌아가기', () => go.home(), 'back')], 'talk'); },
@@ -285,9 +296,9 @@ const go = {
     const ta = el('textarea', { id: 'msg', maxLength: 500, rows: 5, placeholder: '하고 싶은 말' }), n = el('small', { textContent: '0 / 500' }), err = el('p', { className: 'err', role: 'alert' }); ta.oninput = () => { n.textContent = `${ta.value.length} / 500`; err.textContent = ''; };
     const hide = el('input', { type: 'checkbox' }), trap = el('input', { type: 'text', name: 'website', className: 'vh', tabIndex: -1, autocomplete: 'off', ariaHidden: 'true' }), chips = el('div', { className: 'chips', role: 'group', ariaLabel: '쪽지 종류' }, ...KINDS.map(k => chip(k, k === d.kind, b => { d.kind = k; one(b); })));
     const go1 = el('button', { className: 'b', textContent: '우체통에 넣기', onclick: async () => {
-      const text = ta.value.trim(); if (!text) { err.textContent = '내용을 먼저 써 주세요.'; ta.focus(); return; }
+      const text = ta.value.trim(); if (!text) { err.textContent = '내용을 먼저 써 주세요.'; sfx('err'); ta.focus(); return; }
       go1.disabled = true; go1.textContent = '넣는 중'; let code; try { code = (await mail('send', { kind: d.kind, text, secret: hide.checked, website: trap.value })).code; } catch (e) { err.textContent = e.message; go1.disabled = false; go1.textContent = '우체통에 넣기'; return; }
-      post = performance.now(); if (!f.isConnected) go.home();
+      post = performance.now(); sfx('post'); if (!f.isConnected) go.home();
       const s = sheet('sent', '넣었어요'); feel('hi'); s.append(el('p', { textContent: '답변은 이 번호로 확인해요. 꼭 적어 두세요.' }), el('p', { className: 'code', textContent: code }), el('button', { className: 'b', textContent: '내 쪽지 확인', onclick: () => go.check(code) }));
     } });
     f.append(chips, el('label', { htmlFor: 'msg', className: 'vh', textContent: '쪽지 내용' }), ta, n, trap, el('label', { className: 'chk' }, hide, '답변을 나만 볼래요'), err, go1);
@@ -304,24 +315,29 @@ const go = {
     f.append(el('label', { htmlFor: 'code', textContent: '쪽지 넣을 때 받은 번호' }), el('div', { className: 'row' }, inp, el('button', { className: 'b', textContent: '확인', onclick: find })), out); inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) find(); }; if (inp.value) find();
   },
   bye() { st.mode = 'bye'; at(5); talkBox([['어 가? 잘가', 'sad'], ['......', 'look'], ['안 가네', 'sus']], [item('다시 구경하기', () => go.home([['어 손님', 'hi'], ['*처음 본 척하며*', 'look']]))], 'bye'); },
-  gallery(k) {
-    const cur = GALLERY.find(x => x.t === (typeof k === 'string' ? k : st.album)) || GALLERY[0], f = sheet('gallery', '갤러리', 1, () => go.home(), false); st.album = cur.t;
-    f.append(el('div', { className: 'chips', role: 'group', ariaLabel: '앨범 고르기' }, ...GALLERY.map(x => chip(x.t, x === cur, () => go.gallery(x.t)))), cur.pics.length ? el('div', { className: 'pics' }, ...cur.pics.map((p, i) => el('button', { className: 'pic', ariaLabel: p.t + ' 크게 보기', onclick: () => go.pic(i) }, el('img', { src: p.src, alt: '', loading: 'lazy' }), el('span', { textContent: p.t })))) : el('div', { className: 'pics' }, ...[0, 1, 2, 3].map(() => el('div', { className: 'pic none' }, ant())), el('p', { className: 'wait', textContent: '사진 붙이는 중' })));
+  gallery(k, w) {
+    const cur = GALLERY.find(x => x.t === (typeof k === 'string' ? k : st.album)) || GALLERY[0]; if (typeof k === 'string') st.work = w; st.album = cur.t;
+    const f = sheet('gallery', '갤러리', 1, () => go.home(), false), ws = [...new Set(cur.pics.map(p => p.w).filter(Boolean))]; if (!ws.includes(st.work)) st.work = ''; const l = shown();
+    f.append(el('div', { className: 'chips', role: 'group', ariaLabel: '앨범 고르기' }, ...GALLERY.map(x => chip(x.t, x === cur, () => go.gallery(x.t)))));
+    if (ws.length > 1) f.append(el('div', { className: 'chips sub', role: 'group', ariaLabel: '작품별로 보기' }, ...['', ...ws].map(v => chip(v || '전체', v === st.work, () => go.gallery(cur.t, v)))));
+    f.append(l.length ? el('div', { className: 'pics' }, ...l.map((p, i) => el('button', { className: 'pic', ariaLabel: p.t + ' 크게 보기', onclick: () => go.pic(i) }, el('img', { src: p.src, alt: '', loading: 'lazy' }), el('span', { textContent: p.t })))) : el('div', { className: 'pics' }, ...[0, 1, 2, 3].map(() => el('div', { className: 'pic none' }, ant(), el('span', { textContent: '업로드 예정' })))));
   },
   pic(i) {
-    const cur = GALLERY.find(x => x.t === st.album) || GALLERY[0], n = cur.pics.length, p = cur.pics[i]; if (!p) return go.gallery(); const f = sheet('pic', p.t, 1, () => go.gallery(), false); feel('love');
-    f.append(el('img', { className: 'big', src: p.src, alt: p.t }), p.d ? el('p', { textContent: p.d }) : ''); if (n > 1) f.append(el('div', { className: 'row' }, el('button', { className: 'b', textContent: '이전', onclick: () => go.pic((i + n - 1) % n) }), el('span', { textContent: `${i + 1} / ${n}` }), el('button', { className: 'b', textContent: '다음', onclick: () => go.pic((i + 1) % n) })));
+    const l = shown(), n = l.length, p = l[i]; if (!p) return go.gallery(); const f = sheet('pic', p.t, 1, () => go.gallery(), false); feel('love');
+    if (p.href) f.append(el('a', { className: 'b go', href: p.href, target: '_blank', rel: 'noopener', textContent: p.go || '들어가기' }));
+    f.append(el('img', { className: 'big', src: p.src, alt: p.t }), p.w || p.d ? el('p', { textContent: [p.w, p.d].filter(Boolean).join('\n') }) : '');
+    if (n > 1) f.append(el('div', { className: 'row' }, el('button', { className: 'b', textContent: '이전', onclick: () => go.pic((i + n - 1) % n) }), el('span', { textContent: `${i + 1} / ${n}` }), el('button', { className: 'b', textContent: '다음', onclick: () => go.pic((i + 1) % n) })));
   },
   save() {
     st.mode = 'save'; at(2); feel('talk'); clearInterval(timer); typing = false; view('wide');
-    ui.replaceChildren(el('section', { className: 'box' }, el('div', { textContent: '* 저 안에서 파는 중. 헬멧은 그냥 멋임' })), el('section', { className: 'box' }, ...SLOTS.map(s => el('div', { className: 'slot' }, el('h2', { textContent: s.t }), el('p', {}, el('b', { textContent: s.s })), el('p', { textContent: s.d }))), item('돌아가기', () => go.home(), 'back')));
+    ui.replaceChildren(el('section', { className: 'box' }, el('div', { textContent: '* 저 안에서 파는 중. 헬멧은 그냥 멋임' })), el('section', { className: 'box' }, ...SLOTS.map(s => el('div', { className: 'slot' }, el('h2', {}, s.t, marks(s.safe, s.un)), el('p', {}, el('b', { textContent: s.s })), el('p', { textContent: s.d }), pics('작업 중').some(p => p.w === s.w) ? el('button', { className: 'b see', textContent: '그림 보기', onclick: () => go.gallery('작업 중', s.w) }) : '')), item('돌아가기', () => go.home(), 'back')));
   },
   buy(i, who = 0) {
     const keep = st.mode === 'buy' ? $('list').scrollTop : null; Object.assign(st, { mode: 'buy', sel: i, who }); at(0); clearInterval(timer); typing = false; const w = WORKS[i], n = w.cast.length;
     const nm = el('b'), turn = d => { st.who = (st.who + d + n) % n; name(); }, name = () => { const s = DOLLS[w.cast[st.who]].n; nm.textContent = n > 1 ? `${s} ${st.who + 1}/${n}` : s; $('tag').textContent = s; }; pick = k => { st.who = k; name(); };
     const row = el('div', { id: 'who' }); if (n > 1) row.append(el('button', { textContent: '◀', ariaLabel: '이전 캐릭터', onclick: () => turn(-1) }), nm, el('button', { textContent: '▶', ariaLabel: '다음 캐릭터', onclick: () => turn(1) })); else { row.append(nm); row.style.cssText = 'min-height:44px;justify-content:center'; }
-    const b = el('div', { id: 'go' }), a = (h, t, c) => b.append(el('a', { className: 'b ' + c, href: h, target: '_blank', rel: 'noopener', textContent: t })); if (w.safe) a(w.safe, '세이프', ''); if (w.un) a(w.un, '언세이프', 'un'); if (w.wait) b.append(el('span', { textContent: w.wait }));
-    const ls = WORKS.map((v, k) => { const e = item(v.t, () => go.buy(k), k === i ? 'on' : ''); e.setAttribute('aria-current', k === i); return e; });
+    const b = el('div', { id: 'go' }), a = (h, t, c) => b.append(el('a', { className: 'b ' + c, href: h, target: '_blank', rel: 'noopener', textContent: t })); if (w.safe) a(w.safe, 'ALL 버전', 'sfb'); if (w.un) a(w.un, '+19 버전', 'ufb'); if (w.wait) b.append(el('span', { textContent: w.wait }));
+    const ls = WORKS.map((v, k) => { const e = item(v.t, () => go.buy(k), k === i ? 'on' : ''); e.append(marks(v.safe || v.wait, v.un || v.wait)); e.setAttribute('aria-current', k === i); return e; });
     view('wide buy'); ui.replaceChildren(el('section', { id: 'info', className: 'box' }, el('header', {}, el('h2', { textContent: w.t }), item('돌아가기', () => go.home(), 'back')), el('p', { textContent: w.line }), row, el('p', { className: 'pitch', textContent: '* ' + PITCH[w.id][0] }), b), el('nav', { id: 'list', className: 'box' }, ...ls));
     feel(PITCH[w.id][1]); name(); if (keep !== null) $('list').scrollTop = keep; else ls[i].scrollIntoView({ block: 'nearest' });
   }
@@ -330,10 +346,10 @@ cv.onclick = e => {
   const x = e.offsetX / S, y = e.offsetY / S, s = [...seats].reverse().find(s => x > s.x + 2 && x < s.x + 32 && y > s.y && y < s.y + 41); if (s) return pick(s.k);
   const p = spots.find(p => x >= p.x - 1 && x < p.x + 21 && y >= p.y - 4 && y < p.y + 25); if (p) return go.buy(p.i);
   if (x > W - 34 && y > H - 46) return go.mail();
-  if (st.mode !== 'buy' && Math.abs(x - W / 2 + 13) < 68 && y > H - 34) { tilt = 1 - tilt; swing = performance.now(); if (st.mode === 'home' || st.mode === 'talk') { const l = $('line'); if (l) speak(l, SIGN[tilt]); } return; }
+  if (st.mode !== 'buy' && Math.abs(x - W / 2 + 13) < 68 && y > H - 34) { tilt = 1 - tilt; swing = performance.now(); sfx('flap'); if (st.mode === 'home' || st.mode === 'talk') { const l = $('line'); if (l) speak(l, SIGN[tilt]); } return; }
   if (hole && Math.hypot(x - hole[0], y - hole[1]) < 18) { if (!gag?.on) startGag(); return; }
-  const T = H - 38 - lift; if (x > W / 2 - 6 && x < W / 2 + 32 && y > T - 70 && y < T - 24) return go.talk(grape(), 1);
-  if (Math.abs(x - W / 2) < 36 && y > T - 50 && y < T + 6) go.talk(POKE[pk++ % POKE.length]);
+  const T = H - 38 - lift; if (x > W / 2 - 6 && x < W / 2 + 32 && y > T - 70 && y < T - 24) return react(grape());
+  if (Math.abs(x - W / 2) < 36 && y > T - 50 && y < T + 6) react(POKE[pk++ % POKE.length]);
 };
 addEventListener('keydown', e => {
   if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
@@ -341,6 +357,6 @@ addEventListener('keydown', e => {
   const b = [...ui.querySelectorAll('button,a')], k = b.indexOf(document.activeElement); e.preventDefault(); b[(k + d + b.length) % b.length]?.focus();
 });
 addEventListener('resize', size); size(); feel('talk'); document.fonts?.load('700 22px G', '갬24 상점').then(size, () => { });
-const h = self.claude?.hot; h?.snapshot?.(() => st); const boot = d => { if (d) { st.cur = d.cur || {}; st.tab = d.tab; st.album = d.album; } boot2(d); }, boot2 = d => d && d.mode === 'buy' ? go.buy(d.sel, d.who) : d && d.mode !== 'home' && go[d.mode] ? go[d.mode]() : go.home(HELLO[Math.random() * HELLO.length | 0]); h?.ready ? h.ready(boot) : boot(h?.data);
+const h = self.claude?.hot; h?.snapshot?.(() => st); const boot = d => { if (d) { st.cur = d.cur || {}; st.tab = d.tab; st.album = d.album; st.work = d.work; } boot2(d); }, boot2 = d => d && d.mode === 'buy' ? go.buy(d.sel, d.who) : d && d.mode !== 'home' && go[d.mode] ? go[d.mode]() : go.home(HELLO[Math.random() * HELLO.length | 0]); h?.ready ? h.ready(boot) : boot(h?.data);
 requestAnimationFrame(loop);
 }
