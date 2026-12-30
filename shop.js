@@ -117,7 +117,7 @@ function act(t) {
   if (blink && !['happy', 'love', 'tight'].includes(o.eye)) o.eye = 'shut';
   return { o, x, y, em, flip, kx, ky };
 }
-const st = { mode: 'home', sel: 0, who: 0, cur: {}, tab: '전체' }; let typing = false, lift = 0;
+const st = { mode: 'home', sel: 0, who: 0, cur: {}, tab: '전체', open: {}, scroll: 0 }; let typing = false, lift = 0;
 /* 꼬질하고 낡은 현수막. drop = 오른쪽 끈이 풀려 처진 정도, wave = 펄럭이는 정도 */
 function banner(drop, wave) {
   const w = 136, h = 26, f = draw(w, h, p => {
@@ -317,20 +317,26 @@ const go = {
     f.append(el('label', { htmlFor: 'code', textContent: '쪽지 넣을 때 받은 번호' }), el('div', { className: 'row' }, inp, el('button', { className: 'b', textContent: '확인', onclick: find })), out); inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) find(); }; if (inp.value) find();
   },
   bye() { st.mode = 'bye'; at(5); talkBox([['어 가? 잘가', 'sad'], ['......', 'look'], ['안 가네', 'sus']], [item('다시 구경하기', () => go.home([['어 손님', 'hi'], ['*처음 본 척하며*', 'look']]))], 'bye'); },
-  gallery(k, w) {
-    const cur = GALLERY.find(x => x.t === (typeof k === 'string' ? k : st.album)) || GALLERY[0]; if (typeof k === 'string') st.work = w; st.album = cur.t;
+  gallery(k, w) { /* k 없이 부르면(사진 보고 돌아올 때) 보던 자리로 */
+    const back = typeof k !== 'string' && st.scroll || 0;     const cur = GALLERY.find(x => x.t === (typeof k === 'string' ? k : st.album)) || GALLERY[0]; if (typeof k === 'string') st.work = w; st.album = cur.t;
     const f = sheet('gallery', '갤러리', 1, () => go.home(), false), ws = [...new Set(cur.pics.map(p => p.w).filter(Boolean))]; if (!ws.includes(st.work)) st.work = ''; const l = shown();
     f.append(el('div', { className: 'chips', role: 'group', ariaLabel: '앨범 고르기' }, ...GALLERY.map(x => chip(x.t, x === cur, () => go.gallery(x.t)))));
     if (ws.length > 1) f.append(el('div', { className: 'chips sub', role: 'group', ariaLabel: '작품별로 보기' }, ...['', ...ws].map(v => chip(v || '전체', v === st.work, () => go.gallery(cur.t, v)))));
-    const card = p => el('button', { className: 'pic', ariaLabel: nameOf(p) + ' 크게 보기', onclick: () => go.pic(l.indexOf(p)) }, el('img', { src: p.src, alt: '', loading: 'lazy' }), el('span', { textContent: p.t }));
-    if (l.length) for (const s of sets(l)) f.append(...s ? [el('h3', { textContent: s })] : [], el('div', { className: 'pics' }, ...l.filter(p => (p.s || '') === s).map(card)));
+    const isOpen = s => st.open[cur.t + s] ?? s === sets(l)[0]; /* 테마는 첫 번째만 펼친 채로 시작 */
+    const card = p => el('button', { className: 'pic', ariaLabel: nameOf(p) + ' 크게 보기', onclick: () => { st.scroll = $('info').scrollTop; go.pic(l.indexOf(p)); } }, el('img', { src: p.src, alt: '', loading: 'lazy' }), el('span', { textContent: p.t }));
+    if (l.length) for (const s of sets(l)) {
+      const m = l.filter(p => (p.s || '') === s), box = el('div', { className: 'pics' }, ...m.map(card)); if (!s) { f.append(box); continue; }
+      const t = el('button', { type: 'button', className: 'fold' }, el('b', { textContent: s }), el('small', { textContent: m.length + '장' })), set = o => { box.hidden = !o; t.setAttribute('aria-expanded', o); }; set(isOpen(s)); t.onclick = () => { st.open[cur.t + s] = box.hidden; set(box.hidden); };
+      f.append(el('h3', {}, t), box);
+    }
     else f.append(el('div', { className: 'pics' }, ...[0, 1, 2, 3].map(() => el('div', { className: 'pic none' }, ant(), el('span', { textContent: '업로드 예정' })))));
+    $('info').scrollTop = back;
   },
   pic(i) {
     const l = shown(), n = l.length, p = l[i]; if (!p) return go.gallery(); const f = sheet('pic', nameOf(p), 1, () => go.gallery(), false); feel('love');
     if (p.href) f.append(el('a', { className: 'b go', href: p.href, target: '_blank', rel: 'noopener', textContent: p.go || '들어가기' }));
-    f.append(el('img', { className: 'big', src: p.src, alt: nameOf(p) }), p.w || p.d ? el('p', { textContent: [p.w, p.d].filter(Boolean).join('\n') }) : '');
     if (n > 1) f.append(el('div', { className: 'row' }, el('button', { className: 'b', textContent: '이전', onclick: () => go.pic((i + n - 1) % n) }), el('span', { textContent: `${i + 1} / ${n}` }), el('button', { className: 'b', textContent: '다음', onclick: () => go.pic((i + 1) % n) })));
+    f.append(el('img', { className: 'big', src: p.src, alt: nameOf(p) }), p.w || p.d ? el('p', { textContent: [p.w, p.d].filter(Boolean).join('\n') }) : '');
   },
   save() {
     st.mode = 'save'; at(2); feel('talk'); clearInterval(timer); typing = false; view('wide');
