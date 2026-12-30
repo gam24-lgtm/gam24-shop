@@ -261,6 +261,15 @@ const ui = $('ui'); let timer = 0;
 const gauge = (p = 0) => { const n = Math.round(p / 10), g = el('div', { className: 'gauge' + (p >= 100 ? ' full' : '') }, el('i', {}, ...Array.from({ length: 10 }, (_, k) => el('u', { className: k < n ? 'on' : k === n && p > 0 ? 'next' : '' }))), el('span', { textContent: p + '%' })); g.setAttribute('role', 'img'); g.setAttribute('aria-label', '진행 ' + p + '%'); return g; };
 /* 올린 지 7일 안 된 공지에는 N 이 붙는다 */
 const fresh = n => Date.now() - new Date(n.day.replace(/\./g, '-') + 'T00:00:00+09:00') < 6048e5;
+/* 내 쪽지 지우기. 한 번 더 물어보고 지운다. 우체통 서버가 지우기를 알 때만(can) 나온다 */
+const drop = (code, out) => {
+  const box = el('div', { className: 'drop' }), err = el('p', { className: 'err', role: 'alert' });
+  const ask = () => { const yes = el('button', { className: 'b', textContent: '지우기', onclick: async () => {
+    yes.disabled = true; yes.textContent = '지우는 중'; try { await mail('drop', { code }); } catch (e) { err.textContent = e.message; yes.disabled = false; yes.textContent = '지우기'; return; }
+    out.replaceChildren(el('p', { className: 'wait', textContent: '쪽지를 지웠어요.' })); } }), no = el('button', { className: 'b', textContent: '그대로 두기', onclick: idle });
+    box.replaceChildren(el('p', { textContent: '정말 지울까요? 답변도 함께 지워지고 되돌릴 수 없어요.' }), el('div', { className: 'row' }, yes, no), err); no.focus(); };
+  const idle = () => box.replaceChildren(el('button', { className: 'b', textContent: '쪽지 지우기', onclick: ask })); idle(); return box;
+};
 const bar = fn => { $('back').hidden = !fn; $('back').onclick = fn ? () => fn() : null; };
 const item = (t, fn, c = '') => el('button', { className: 'm ' + c, textContent: t, onclick: fn });
 function speak(box, lines) {
@@ -317,7 +326,7 @@ const go = {
   },
   check(code) {
     const f = sheet('check', '내 쪽지 확인'), inp = el('input', { id: 'code', type: 'text', placeholder: MAIL_API ? '포도-ABCD-EFGH' : '포도-1234', value: typeof code === 'string' ? code : '', autocomplete: 'off' }), out = el('div', { ariaLive: 'polite' });
-    const find = async () => { if (!inp.value.trim()) return inp.focus(); let x; out.replaceChildren(el('p', { className: 'wait', textContent: '찾는 중' })); try { x = (await mail('check', { code: inp.value })).note; } catch (e) { return out.replaceChildren(el('p', { className: 'err', textContent: e.message })); } out.replaceChildren(x ? el('article', { className: 'note' }, head(x, 1), el('p', { textContent: x.text }), el('p', { className: x.a ? 'ans' : 'wait', textContent: x.a || '아직 답변 전이에요.' })) : el('p', { className: 'err', textContent: '그 번호로 넣은 쪽지가 없어요. 번호를 다시 확인해 주세요.' })); };
+    const find = async () => { if (!inp.value.trim()) return inp.focus(); let x; out.replaceChildren(el('p', { className: 'wait', textContent: '찾는 중' })); try { x = (await mail('check', { code: inp.value })).note; } catch (e) { return out.replaceChildren(el('p', { className: 'err', textContent: e.message })); } out.replaceChildren(x ? el('article', { className: 'note' }, head(x, 1), el('p', { textContent: x.text }), el('p', { className: x.a ? 'ans' : 'wait', textContent: x.a || '아직 답변 전이에요.' }), x.can ? drop(inp.value, out) : '') : el('p', { className: 'err', textContent: '그 번호로 넣은 쪽지가 없어요. 번호를 다시 확인해 주세요.' })); };
     f.append(el('label', { htmlFor: 'code', textContent: '쪽지 넣을 때 받은 번호' }), el('div', { className: 'row' }, inp, el('button', { className: 'b', textContent: '확인', onclick: find })), out); inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) find(); }; if (inp.value) find();
   },
   bye() { st.mode = 'bye'; at(6); talkBox([['어 가? 잘가', 'sad'], ['......', 'look'], ['안 가네', 'sus']], [item('다시 구경하기', () => go.home([['어 손님', 'hi'], ['*처음 본 척하며*', 'look']]))], 'bye'); },
