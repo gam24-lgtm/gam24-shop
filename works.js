@@ -42,7 +42,7 @@ const NEXT = {
    { src: 'gallery/파일.webp', t: '제목', w: '작품(여러 개면 작품별 버튼이 저절로 생김)', d: '한마디', href: '이어질 주소', go: '버튼 글자' }
    손님 누구나 보는 곳이라 세이프 그림만 넣는다 */
 const GALLERY = [
-  { t: '작업 중', pics: ['세류', '거화', '귀소', '산호', '적요', '무연'].map((n, i) => ({ src: `gallery/agwi-${i + 1}.webp`, t: n, w: '아귀도' })) },
+  { t: '작업 중', fold: 1, pics: ['세류', '거화', '귀소', '산호', '적요', '무연'].map((n, i) => ({ s: '아귀도', src: `gallery/agwi-${i + 1}.webp`, t: n, w: '아귀도' })).concat({ s: '축생도', w: '축생도' }) }, /* src 가 없으면 '업로드 예정' */
   { t: '이벤트', pics: [ /* 새 해는 맨 위에 적는다 */
     { s: '2026년', src: 'gallery/xmas-2026.webp', t: '너를 만나러 가는 길', w: '크리스마스', d: '크리스마스 이브 저녁 6시. 오늘 밤, 누구를 만나러 갈까?', href: 'https://snowy-eve-romance.comfortinggranola4.chatgpt.site', go: '플레이하러 가기' }
   ] },

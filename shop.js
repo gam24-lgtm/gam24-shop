@@ -321,36 +321,42 @@ const go = {
     const back = typeof k !== 'string' && st.scroll || 0;     const cur = GALLERY.find(x => x.t === (typeof k === 'string' ? k : st.album)) || GALLERY[0]; if (typeof k === 'string') st.work = w; st.album = cur.t;
     const f = sheet('gallery', '갤러리', 1, () => go.home(), false), ws = [...new Set(cur.pics.map(p => p.w).filter(Boolean))]; if (!ws.includes(st.work)) st.work = ''; const l = shown();
     f.append(el('div', { className: 'chips', role: 'group', ariaLabel: '앨범 고르기' }, ...GALLERY.map(x => chip(x.t, x === cur, () => go.gallery(x.t)))));
-    if (ws.length > 1) f.append(el('div', { className: 'chips sub', role: 'group', ariaLabel: '작품별로 보기' }, ...['', ...ws].map(v => chip(v || '전체', v === st.work, () => go.gallery(cur.t, v)))));
+    if (ws.length > 1 && !cur.fold) f.append(el('div', { className: 'chips sub', role: 'group', ariaLabel: '작품별로 보기' }, ...['', ...ws].map(v => chip(v || '전체', v === st.work, () => go.gallery(cur.t, v)))));
     const isOpen = s => st.open[cur.t + s] ?? s === sets(l)[0]; /* 테마는 첫 번째만 펼친 채로 시작 */
-    const card = p => el('button', { className: 'pic', ariaLabel: nameOf(p) + ' 크게 보기', onclick: () => { st.scroll = $('info').scrollTop; go.pic(l.indexOf(p)); } }, el('img', { src: p.src, alt: '', loading: 'lazy' }), el('span', { textContent: p.t }));
+    const soon = () => el('div', { className: 'pic none' }, ant(), el('span', { textContent: '업로드 예정' }));
+    const card = p => el('button', { className: 'pic', ariaLabel: nameOf(p) + ' 크게 보기', onclick: () => { st.scroll = $('info').scrollTop; go.pic(l.filter(x => x.src).indexOf(p)); } }, el('img', { src: p.src, alt: '', loading: 'lazy' }), el('span', { textContent: p.t }));
     if (l.length) for (const s of sets(l)) {
-      const m = l.filter(p => (p.s || '') === s), box = el('div', { className: 'pics' }, ...m.map(card)); if (!s) { f.append(box); continue; }
-      const t = el('button', { type: 'button', className: 'fold' }, el('b', { textContent: s }), el('small', { textContent: m.length + '장' })), set = o => { box.hidden = !o; t.setAttribute('aria-expanded', o); }; set(isOpen(s)); t.onclick = () => { st.open[cur.t + s] = box.hidden; set(box.hidden); };
+      const m = l.filter(p => (p.s || '') === s), box = el('div', { className: 'pics' }, ...m.map(p => p.src ? card(p) : soon())); if (!s) { f.append(box); continue; }
+      const t = el('button', { type: 'button', className: 'fold' }, el('b', { textContent: s }), el('small', { textContent: m[0].src ? m.length + '장' : '준비 중' })), set = o => { box.hidden = !o; t.setAttribute('aria-expanded', o); }; set(isOpen(s)); t.onclick = () => { st.open[cur.t + s] = box.hidden; set(box.hidden); };
       f.append(el('h3', {}, t), box);
     }
-    else f.append(el('div', { className: 'pics' }, ...[0, 1, 2, 3].map(() => el('div', { className: 'pic none' }, ant(), el('span', { textContent: '업로드 예정' })))));
+    else f.append(el('div', { className: 'pics' }, ...[0, 1, 2, 3].map(soon)));
     $('info').scrollTop = back;
   },
   pic(i) {
-    const l = shown(), n = l.length, p = l[i]; if (!p) return go.gallery(); const f = sheet('pic', nameOf(p), 1, () => go.gallery(), false); feel('love');
+    const l = shown().filter(p => p.src), n = l.length, p = l[i]; if (!p) return go.gallery(); const f = sheet('pic', nameOf(p), 1, () => go.gallery(), false); feel('love');
     if (p.href) f.append(el('a', { className: 'b go', href: p.href, target: '_blank', rel: 'noopener', textContent: p.go || '들어가기' }));
     if (n > 1) f.append(el('div', { className: 'row' }, el('button', { className: 'b', textContent: '이전', onclick: () => go.pic((i + n - 1) % n) }), el('span', { textContent: `${i + 1} / ${n}` }), el('button', { className: 'b', textContent: '다음', onclick: () => go.pic((i + 1) % n) })));
     f.append(el('img', { className: 'big', src: p.src, alt: nameOf(p) }), p.w || p.d ? el('p', { textContent: [p.w, p.d].filter(Boolean).join('\n') }) : '');
   },
   save() {
     st.mode = 'save'; at(2); feel('talk'); clearInterval(timer); typing = false; view('wide');
-    ui.replaceChildren(el('section', { className: 'box' }, el('div', { textContent: '* 저 안에서 파는 중. 헬멧은 그냥 멋임' })), el('section', { className: 'box' }, ...SLOTS.map(s => el('div', { className: 'slot' }, el('h2', {}, s.t, marks(s.safe, s.un)), el('p', {}, el('b', { textContent: s.s })), el('p', { textContent: s.d }), pics('작업 중').some(p => p.w === s.w) ? el('button', { className: 'b see', textContent: '그림 보기', onclick: () => go.gallery('작업 중', s.w) }) : ''))));
+    ui.replaceChildren(el('section', { className: 'box' }, el('div', { textContent: '* 저 안에서 파는 중. 헬멧은 그냥 멋임' })), el('section', { className: 'box' }, ...SLOTS.map(s => el('div', { className: 'slot' }, el('h2', {}, s.t, marks(s.safe, s.un)), el('p', {}, el('b', { textContent: s.s })), el('p', { textContent: s.d }), pics('작업 중').some(p => p.w === s.w && p.src) ? el('button', { className: 'b see', textContent: '그림 보기', onclick: () => { st.open['작업 중' + s.w] = true; go.gallery('작업 중'); } }) : ''))));
     bar(() => go.home());
   },
   buy(i, who = 0) {
-    const keep = st.mode === 'buy' ? $('list').scrollTop : null; Object.assign(st, { mode: 'buy', sel: i, who }); at(0); clearInterval(timer); typing = false; const w = WORKS[i], n = w.cast.length;
+    Object.assign(st, { mode: 'buy', sel: i, who }); at(0); clearInterval(timer); typing = false; const w = WORKS[i], n = w.cast.length;
     const nm = el('b'), turn = d => { st.who = (st.who + d + n) % n; name(); }, name = () => { const s = DOLLS[w.cast[st.who]].n; nm.textContent = n > 1 ? `${s} ${st.who + 1}/${n}` : s; $('tag').textContent = s; }; pick = k => { st.who = k; name(); };
     const row = el('div', { id: 'who' }); if (n > 1) row.append(el('button', { textContent: '◀', ariaLabel: '이전 캐릭터', onclick: () => turn(-1) }), nm, el('button', { textContent: '▶', ariaLabel: '다음 캐릭터', onclick: () => turn(1) })); else { row.append(nm); row.style.cssText = 'min-height:44px;justify-content:center'; }
     const b = el('div', { id: 'go' }), a = (h, t, c) => b.append(el('a', { className: 'b ' + c, href: h, target: '_blank', rel: 'noopener', textContent: t })); if (w.safe) a(w.safe, 'ALL 버전', 'sfb'); if (w.un) a(w.un, '+19 버전', 'ufb'); if (w.wait) b.append(el('span', { textContent: w.wait }));
-    const ls = WORKS.map((v, k) => { const e = item(v.t, () => go.buy(k), k === i ? 'on' : ''); e.append(marks(v.safe || v.wait, v.un || v.wait)); e.setAttribute('aria-current', k === i); return e; });
-    view('wide buy'); bar(() => go.home()); ui.replaceChildren(el('section', { id: 'info', className: 'box' }, el('h2', { textContent: w.t }), el('p', { textContent: w.line }), row, el('p', { className: 'pitch', textContent: '* ' + PITCH[w.id][0] }), b), el('nav', { id: 'list', className: 'box' }, ...ls));
-    feel(PITCH[w.id][1]); name(); if (keep !== null) $('list').scrollTop = keep; else ls[i].scrollIntoView({ block: 'nearest' });
+    const N = WORKS.length, arrow = (t, l, d) => el('button', { textContent: t, ariaLabel: l, onclick: () => { go.buy((i + d + N) % N); if (kb) ui.querySelector(`[aria-label="${l}"]`).focus(); } }), kb = document.activeElement?.matches?.(':focus-visible');
+    const no = el('small', { textContent: `${i + 1} / ${N}` }); no.append(marks(w.safe || w.wait, w.un || w.wait));
+    view('wide one buy'); bar(() => go.home()); ui.replaceChildren(el('section', { id: 'info', className: 'box' }, el('div', { id: 'which' }, arrow('◀', '이전 작품', -1), el('div', {}, el('h2', { textContent: w.t }), no), arrow('▶', '다음 작품', 1)), el('p', { className: 'ln', textContent: w.line }), row, el('p', { className: 'pitch', textContent: '* ' + PITCH[w.id][0] }), b, el('button', { className: 'b all', textContent: '작품 전체 목록', onclick: go.list })));
+    feel(PITCH[w.id][1]); name();
+  },
+  list() {
+    const f = sheet('list', '작품 전체 목록', 0, () => go.buy(st.sel), false), ls = WORKS.map((v, k) => { const e = item(v.t, () => go.buy(k), k === st.sel ? 'on' : ''); e.append(marks(v.safe || v.wait, v.un || v.wait)); e.setAttribute('aria-current', k === st.sel); return e; });
+    f.id = 'list'; f.append(...ls); ls[st.sel].scrollIntoView({ block: 'nearest' });
   }
 }; let pick = () => { };
 cv.onclick = e => {
