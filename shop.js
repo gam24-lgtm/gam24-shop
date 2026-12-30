@@ -259,8 +259,11 @@ const ui = $('ui'); let timer = 0;
 /* 돌아가기는 어느 화면이든 맨 아래 같은 자리. 첫 화면에서만 숨긴다 */
 /* 도트 로딩바. p = 0~100, 열 칸. 만드는 중이면 다음 칸이 깜빡인다 */
 const gauge = (p = 0) => { const n = Math.round(p / 10), g = el('div', { className: 'gauge' + (p >= 100 ? ' full' : '') }, el('i', {}, ...Array.from({ length: 10 }, (_, k) => el('u', { className: k < n ? 'on' : k === n && p > 0 ? 'next' : '' }))), el('span', { textContent: p + '%' })); g.setAttribute('role', 'img'); g.setAttribute('aria-label', '진행 ' + p + '%'); return g; };
-/* 올린 지 7일 안 된 공지에는 N 이 붙는다 */
-const fresh = n => Date.now() - new Date(n.day.replace(/\./g, '-') + 'T00:00:00+09:00') < 6048e5;
+/* 새 공지 표시. 올린 지 7일이 안 됐고 이 기기에서 아직 안 읽은 글에만 붙는다 */
+let seen = []; try { seen = JSON.parse(localStorage.getItem('gam24news')) || []; } catch { }
+const nid = n => n.day + n.t, fresh = n => !seen.includes(nid(n)) && Date.now() - new Date(n.day.replace(/\./g, '-') + 'T00:00:00+09:00') < 6048e5;
+const read = n => { if (seen.includes(nid(n))) return; seen = [...seen, nid(n)].filter(k => NOTICE.some(x => nid(x) === k)); try { localStorage.setItem('gam24news', JSON.stringify(seen)); } catch { } };
+const newIcon = () => { const c = el('canvas', { className: 'new', width: 11, height: 11 }), x = c.getContext('2d'); ['..rrrrrrr..', '.rrrrrrrrr.', 'rrrrrrrrrrr', 'rrrwrrrwrrr', 'rrrwwrrwrrr', 'rrrwrwrwrrr', 'rrrwrrwwrrr', 'rrrwrrrwrrr', 'rrrrrrrrrrr', '.ddddddddd.', '..ddddddd..'].forEach((l, b) => [...l].forEach((k, a) => { if (k !== '.') { x.fillStyle = { r: '#ff4a55', d: '#b3263a', w: '#fff6e4' }[k]; x.fillRect(a, b, 1, 1); } })); c.setAttribute('role', 'img'); c.setAttribute('aria-label', '새 글'); return c; };
 /* 내 쪽지 지우기. 한 번 더 물어보고 지운다. 우체통 서버가 지우기를 알 때만(can) 나온다 */
 const drop = (code, out) => {
   const box = el('div', { className: 'drop' }), err = el('p', { className: 'err', role: 'alert' });
@@ -271,7 +274,7 @@ const drop = (code, out) => {
   const idle = () => box.replaceChildren(el('button', { className: 'b', textContent: '쪽지 지우기', onclick: ask })); idle(); return box;
 };
 const bar = fn => { $('back').hidden = !fn; $('back').onclick = fn ? () => fn() : null; };
-const item = (t, fn, c = '') => el('button', { className: 'm ' + c, textContent: t, onclick: fn });
+const item = (t, fn, c = '', isNew) => el('button', { className: 'm ' + c, onclick: fn }, t, isNew ? newIcon() : '');
 function speak(box, lines) {
   clearInterval(timer); const full = lines.map(l => (l[0][0] === '*' ? '' : '* ') + l[0]), ps = full.map(() => el('p')); box.replaceChildren(...ps); box.setAttribute('aria-label', lines.map(l => l[0]).join(' ')); let i = 0, n = 0, wait = 0; feel(lines[0][1]);
   const end = () => { clearInterval(timer); if (typing) { typing = false; if (mood !== lines.at(-1)[1]) feel(lines.at(-1)[1]); } ps.forEach((p, k) => p.textContent = full[k]); }; typing = true; box.onclick = end; if (calm) return end();
@@ -303,7 +306,7 @@ function sheet(mode, title, pos = 4, back = () => go.mail(), demo = !MAIL_API) {
 const sets = l => [...new Set(l.map(p => p.s || ''))], shown = () => { const l = pics(st.album).filter(p => !st.work || p.w === st.work); return sets(l).flatMap(s => l.filter(p => (p.s || '') === s)); }, nameOf = p => p.s ? p.t + ' · ' + p.s : p.t;
 const pics = t => GALLERY.find(x => x.t === t)?.pics || [];
 const go = { 
-  home(lines) { st.mode = 'home'; talkBox(lines || more(), [item('구경하기', () => go.buy(st.sel)), item('갤러리', () => go.gallery()), item('작업 현황', go.save), item(NOTICE.some(fresh) ? '공지 N' : '공지', () => go.news()), item('문의하기', go.mail), item('말 걸기', () => go.talk()), item('나가기', go.bye)], 'home'); },
+  home(lines) { st.mode = 'home'; talkBox(lines || more(), [item('구경하기', () => go.buy(st.sel)), item('갤러리', () => go.gallery()), item('작업 현황', go.save), item('공지', () => go.news(), '', NOTICE.some(fresh)), item('문의하기', go.mail), item('말 걸기', () => go.talk()), item('나가기', go.bye)], 'home'); },
   talk(lines, q) { st.mode = 'talk'; at(5); if (q !== undefined) st.cur.talk = q; talkBox(lines || [['어 말해', 'talk'], ['포도 얘기면 안 들림', 'sus']], [...TALK.map(([q, a]) => item(q, () => go.talk(a === GRAPE ? grape() : a)))], 'talk'); },
   mail(lines) { if (!MAIL_API) { st.mode = 'mail'; at(4); return talkBox([['우체통 아직 조립 중', 'look'], ['조금만 기다려', 'happy']], [], 'mail'); } st.mode = 'mail'; at(4); talkBox(Array.isArray(lines) ? lines : [['할 말 있으면 여기 넣어', 'hi'], ['이름은 안 써도 됨', 'talk']], [item('쪽지 쓰기', go.write), item('답변 게시판', go.board), item('내 쪽지 확인', () => go.check())], 'mail'); },
   write() {
@@ -354,11 +357,11 @@ const go = {
     f.append(el('img', { className: 'big', src: p.src, alt: nameOf(p) }), p.w || p.d ? el('p', { textContent: [p.w, p.d].filter(Boolean).join('\n') }) : '');
   },
   news(k) { /* k 없음 = 목록, 있으면 그 글 */
-    const n = NOTICE[k]; st.mode = 'news'; at(3); feel('talk'); clearInterval(timer); typing = false; view('wide');
+    const n = NOTICE[k]; if (n) read(n); st.mode = 'news'; at(3); feel('talk'); clearInterval(timer); typing = false; view('wide');
     const tag = n => el('span', { className: 'tag t' + (['안내', '일정', '휴식', '이벤트'].indexOf(n.k) + 1), textContent: n.k });
     ui.replaceChildren(el('section', { className: 'box' }, el('div', { textContent: n ? '* 다 읽으면 접어서 도로 붙여 놔' : '* 공지 붙여 둠. 테이프가 좀 모자랐음' })), n
       ? el('section', { className: 'box post' }, el('div', { className: 'head' }, tag(n), el('h2', { textContent: n.t }), el('small', { textContent: n.day })), ...n.d.map(x => x.startsWith('- ') ? el('p', { className: 'li', textContent: x.slice(2) }) : el('p', { textContent: x })))
-      : el('section', { className: 'box' }, ...NOTICE.map((n, k) => el('button', { className: 'news', onclick: () => go.news(k) }, tag(n), el('b', {}, n.t, fresh(n) ? el('em', { textContent: 'N' }) : ''), el('small', { textContent: n.day })))));
+      : el('section', { className: 'box' }, ...NOTICE.map((n, k) => el('button', { className: 'news', onclick: () => go.news(k) }, tag(n), el('b', {}, n.t, fresh(n) ? newIcon() : ''), el('small', { textContent: n.day })))));
     bar(() => n ? go.news() : go.home());
   },
   save() {
