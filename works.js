@@ -69,6 +69,7 @@ const GALLERY = [
     { s: '메이드복', src: 'gallery/b-119524b8-maid.webp', t: '진광대왕', w: '지옥도' },
     { s: '메이드복', src: 'gallery/b-fe51436d-maid.webp', t: '초강대왕', w: '지옥도' },
     { s: '메이드복', src: 'gallery/b-790136b6-maid.webp', t: '송제대왕', w: '지옥도' },
+    { s: '메이드복', src: 'gallery/b-3013640d-maid.webp', t: '오관대왕', w: '지옥도' },
     { s: '메이드복', src: 'gallery/b-56a9d42c-maid.webp', t: '염라대왕', w: '지옥도' },
     { s: '메이드복', src: 'gallery/b-2ba526c1-maid.webp', t: '변성대왕', w: '지옥도' },
     { s: '메이드복', src: 'gallery/b-8441de2a-maid.webp', t: '태산대왕', w: '지옥도' },
