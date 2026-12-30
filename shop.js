@@ -287,7 +287,7 @@ function sheet(mode, title, pos = 4, back = () => go.mail(), demo = !MAIL_API) {
   st.mode = mode; at(pos); clearInterval(timer); typing = false; feel('talk'); view('wide one', true); bar(back); const f = el('div', { className: 'sheet' });
   ui.replaceChildren(el('section', { id: 'info', className: 'box' }, el('h2', { textContent: title }), !demo ? '' : el('p', { className: 'demo', textContent: '시안이에요. 쪽지가 실제로 저장되거나 전달되지 않아요.' }), f)); return f;
 }
-const shown = () => pics(st.album).filter(p => !st.work || p.w === st.work);
+const sets = l => [...new Set(l.map(p => p.s || ''))], shown = () => { const l = pics(st.album).filter(p => !st.work || p.w === st.work); return sets(l).flatMap(s => l.filter(p => (p.s || '') === s)); }, nameOf = p => p.s ? p.t + ' · ' + p.s : p.t;
 const pics = t => GALLERY.find(x => x.t === t)?.pics || [];
 const go = { 
   home(lines) { st.mode = 'home'; talkBox(lines || more(), [item('구경하기', () => go.buy(st.sel)), item('갤러리', () => go.gallery()), item('작업 현황', go.save), item('말 걸기', () => go.talk()), item('문의하기', go.mail), item('나가기', go.bye)], 'home'); },
@@ -322,12 +322,14 @@ const go = {
     const f = sheet('gallery', '갤러리', 1, () => go.home(), false), ws = [...new Set(cur.pics.map(p => p.w).filter(Boolean))]; if (!ws.includes(st.work)) st.work = ''; const l = shown();
     f.append(el('div', { className: 'chips', role: 'group', ariaLabel: '앨범 고르기' }, ...GALLERY.map(x => chip(x.t, x === cur, () => go.gallery(x.t)))));
     if (ws.length > 1) f.append(el('div', { className: 'chips sub', role: 'group', ariaLabel: '작품별로 보기' }, ...['', ...ws].map(v => chip(v || '전체', v === st.work, () => go.gallery(cur.t, v)))));
-    f.append(l.length ? el('div', { className: 'pics' }, ...l.map((p, i) => el('button', { className: 'pic', ariaLabel: p.t + ' 크게 보기', onclick: () => go.pic(i) }, el('img', { src: p.src, alt: '', loading: 'lazy' }), el('span', { textContent: p.t })))) : el('div', { className: 'pics' }, ...[0, 1, 2, 3].map(() => el('div', { className: 'pic none' }, ant(), el('span', { textContent: '업로드 예정' })))));
+    const card = p => el('button', { className: 'pic', ariaLabel: nameOf(p) + ' 크게 보기', onclick: () => go.pic(l.indexOf(p)) }, el('img', { src: p.src, alt: '', loading: 'lazy' }), el('span', { textContent: p.t }));
+    if (l.length) for (const s of sets(l)) f.append(...s ? [el('h3', { textContent: s })] : [], el('div', { className: 'pics' }, ...l.filter(p => (p.s || '') === s).map(card)));
+    else f.append(el('div', { className: 'pics' }, ...[0, 1, 2, 3].map(() => el('div', { className: 'pic none' }, ant(), el('span', { textContent: '업로드 예정' })))));
   },
   pic(i) {
-    const l = shown(), n = l.length, p = l[i]; if (!p) return go.gallery(); const f = sheet('pic', p.t, 1, () => go.gallery(), false); feel('love');
+    const l = shown(), n = l.length, p = l[i]; if (!p) return go.gallery(); const f = sheet('pic', nameOf(p), 1, () => go.gallery(), false); feel('love');
     if (p.href) f.append(el('a', { className: 'b go', href: p.href, target: '_blank', rel: 'noopener', textContent: p.go || '들어가기' }));
-    f.append(el('img', { className: 'big', src: p.src, alt: p.t }), p.w || p.d ? el('p', { textContent: [p.w, p.d].filter(Boolean).join('\n') }) : '');
+    f.append(el('img', { className: 'big', src: p.src, alt: nameOf(p) }), p.w || p.d ? el('p', { textContent: [p.w, p.d].filter(Boolean).join('\n') }) : '');
     if (n > 1) f.append(el('div', { className: 'row' }, el('button', { className: 'b', textContent: '이전', onclick: () => go.pic((i + n - 1) % n) }), el('span', { textContent: `${i + 1} / ${n}` }), el('button', { className: 'b', textContent: '다음', onclick: () => go.pic((i + 1) % n) })));
   },
   save() {

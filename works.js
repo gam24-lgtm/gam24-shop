@@ -46,10 +46,10 @@ const GALLERY = [
   { t: '이벤트', pics: [
     { src: 'gallery/xmas-2026.webp', t: '너를 만나러 가는 길', w: '크리스마스', d: '크리스마스 이브 저녁 6시. 오늘 밤, 누구를 만나러 갈까?', href: 'https://snowy-eve-romance.comfortinggranola4.chatgpt.site', go: '플레이하러 가기' }
   ] },
-  { t: 'B컷', pics: [
-    { src: 'gallery/b-kyou-maid.webp', t: '쿄우 · 메이드복', w: '쿄우모 스키' },
-    { src: 'gallery/b-kyou-bunny.webp', t: '쿄우 · 바니복', w: '쿄우모 스키' },
-    { src: 'gallery/b-jaehyuk-maid.webp', t: '정재혁 · 메이드복', w: '겨울이 왔다' },
-    { src: 'gallery/b-jaehyuk-bunny.webp', t: '정재혁 · 바니복', w: '겨울이 왔다' }
+  { t: 'B컷', pics: [ /* s = 모음 제목. 같은 제목끼리 적힌 순서대로 묶인다 */
+    { s: '바니복', src: 'gallery/b-kyou-bunny.webp', t: '쿄우', w: '쿄우모 스키' },
+    { s: '바니복', src: 'gallery/b-jaehyuk-bunny.webp', t: '정재혁', w: '겨울이 왔다' },
+    { s: '메이드복', src: 'gallery/b-kyou-maid.webp', t: '쿄우', w: '쿄우모 스키' },
+    { s: '메이드복', src: 'gallery/b-jaehyuk-maid.webp', t: '정재혁', w: '겨울이 왔다' }
   ] }
 ];
