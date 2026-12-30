@@ -140,7 +140,7 @@ const box = draw(28, 44, p => { p.rect(12, 28, 4, 15, '#5b382f'); p.rect(8, 41, 
 const letter = draw(14, 11, p => { p.rect(1, 1, 12, 9, '#fff6e4'); p.line(1, 1, 6, 5, '#b9a9a0'); p.line(12, 1, 7, 5, '#b9a9a0'); p.outline(O); });
 let signs = [], tilt = 0, swing = -9999, post = -9999;
 function size() {
-  const b = $('top').getBoundingClientRect(), r = devicePixelRatio || 1; S = Math.max(1, Math.floor(Math.min(b.width / 194, b.height / 128) * r)) / r;
+  const b = $('top').getBoundingClientRect(); if (!b.width) return; /* 전체 목록이 화면을 덮은 동안 */ const r = devicePixelRatio || 1; S = Math.max(1, Math.floor(Math.min(b.width / 194, b.height / 128) * r)) / r;
   W = Math.ceil(b.width / S); H = Math.ceil(b.height / S); cv.width = W; cv.height = H; cv.style.width = W * S + 'px'; cv.style.height = H * S + 'px';
   const p = pad(W, H), m = W >> 1, T = H - 38; spots = [];
   p.rect(0, 0, W, H, '#d98f86'); /* 흙벽 */
@@ -271,7 +271,7 @@ function talkBox(lines, items, key) {
   view(''); bar(key !== 'home' && (() => go.home())); ui.replaceChildren(l, m); m.scrollTop = old; if (kb) on.focus(); speak(l, lines);
 }
 /* 화면 배치: 쪽지를 쓰는 화면은 가게 그림을 줄이고 글 칸을 넓힌다 */
-function view(c, form) { ui.className = c; if ($('game').classList.contains('form') !== !!form) { $('game').classList.toggle('form', !!form); size(); } }
+function view(c, form) { ui.className = c; const G = $('game').classList, was = G.contains('full'), full = c.includes('full'); G.toggle('full', full); if (G.contains('form') !== !!form || was && !full) { G.toggle('form', !!form); size(); } }
 const HELLO = [
   [['헐 손님?', 'wide'], ['아 잠만 나 아직 준비 안 됐는데', 'run'], ['......암튼 어서와', 'happy']],
   [['어 왔어?', 'hi'], ['*포도를 슬쩍 뒤로 숨기며*', 'guard'], ['편하게 봐', 'talk']],
@@ -355,8 +355,8 @@ const go = {
     feel(PITCH[w.id][1]); name();
   },
   list() {
-    const f = sheet('list', '작품 전체 목록', 0, () => go.buy(st.sel), false), ls = WORKS.map((v, k) => { const e = item(v.t, () => go.buy(k), k === st.sel ? 'on' : ''); e.append(marks(v.safe || v.wait, v.un || v.wait)); e.setAttribute('aria-current', k === st.sel); return e; });
-    f.id = 'list'; f.append(...ls); ls[st.sel].scrollIntoView({ block: 'nearest' });
+    const f = sheet('list', '작품 전체 목록', 0, () => go.buy(st.sel), false), ls = WORKS.map((v, k) => { const e = item(v.t, () => go.buy(k), k === st.sel ? 'on' : ''), c = el('canvas', { width: props[k].width, height: props[k].height }); c.getContext('2d').drawImage(props[k], 0, 0); e.prepend(c); e.append(marks(v.safe || v.wait, v.un || v.wait)); e.setAttribute('aria-current', k === st.sel); return e; });
+    view('wide one full', true); f.id = 'list'; f.append(...ls); ls[st.sel].scrollIntoView({ block: 'nearest' });
   }
 }; let pick = () => { };
 cv.onclick = e => {
