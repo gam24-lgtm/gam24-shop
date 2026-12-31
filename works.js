@@ -19,8 +19,8 @@ const WORKS = [
     say: ['어둠 속에 웃는 입만 떠 있다.', '랜턴을 가까이 대자, 입이 한 걸음 물러났다.'] },
   { id: 'ilchon', t: '일촌 신청을 수락하시겠습니까？', line: '♡얼zzБ♡ ュ놈에게 일촌신청○l 왔⊂ト?! ○_○;;', cast: ['woobin'], glow: '#ff9a4a', safe: C + '6b242976a21c991b35ffbc08',
     say: ['빨간 목도리 인형이 딴청을 피우고 있다.', '손에 쥔 쪽지에 F5라고 열두 번 적혀 있다.'] },
-  { id: 'jiok', t: '＝惡道＝지옥도：地獄道', line: '재판 열 번. 판사는 전부 죄인.', cast: ['jingwang', 'chogang', 'songje', 'ogwan', 'yeomra', 'byeonseong', 'taesan', 'pyeongdeung', 'dosi', 'odo'], glow: '#ff3d2e', wait: '1월 1일 자정 공개',
-    say: ['인형 열이 순서대로 앉아 있다. 앞에는 「접수 전」 팻말.', '재판도 업무 시간이 있는 모양이다.'] }
+  { id: 'jiok', t: '＝惡道＝지옥도：地獄道', line: '재판 열 번. 판사는 전부 죄인.', cast: ['jingwang', 'chogang', 'songje', 'ogwan', 'yeomra', 'byeonseong', 'taesan', 'pyeongdeung', 'dosi', 'odo'], glow: '#ff3d2e', safe: C + '6b242fea0fffacdb47fed6ca', un: C + '6b242f517361e6792d8a60e0',
+    say: ['인형 열이 순서대로 앉아 있다. 앞에는 「접수 중」 팻말.', '재판도 업무 시간이 있는 모양이다.'] }
 ];
 /* 공지 게시판. 새 글은 맨 위에 더한다. k = 안내 / 일정 / 휴식 / 이벤트, d = 본문 한 줄씩('- ' 로 시작하면 점 목록)
    신작 공개는 작업 현황에 있으니 여기 쓰지 않는다. 휴식, 일정 변경, 이벤트 같은 소식용 */
@@ -29,7 +29,7 @@ const NOTICE = [
 ];
 /* 저장 기록 창 = 작업 현황 */
 const SLOTS = [ /* p = 로딩바 0~100. safe / un = 나올 버전 마크. w = 갤러리 '작업 중'에서 이어질 그림 묶음 */
-  { t: '＝惡道＝지옥도：地獄道', p: 100, s: '1월 1일 자정 공개', d: '다 만들었음. 문만 열면 됨', doll: 'jingwang', safe: 1, un: 1 },
+  { t: '＝惡道＝지옥도：地獄道', p: 100, s: '공개함', d: '문 열었음. 구경하기에 있음', doll: 'jingwang', safe: 1, un: 1 },
   { t: '＝惡道＝아귀도：餓鬼道', p: 40, s: '만드는 중', d: '프롬 다듬고 그림 뽑는 중', doll: 'muyeon', safe: 1, un: 1, w: '아귀도' },
   { t: '＝惡道＝축생도：畜生道', p: 0, s: '아직 빈 파일', d: '아귀도 끝나면 얘 차례', safe: 1, un: 1, w: '축생도' }
 ];
