@@ -21,7 +21,7 @@ const BGM = {
 { /* 언제 들어와도 꺼진 채로 시작하고, 버튼을 눌러야만 켜진다 */
   const b = document.getElementById('bgm');
   let ctx, out, n = 0, next = 0, on = false, timer;
-  const show = () => { b.textContent = on ? '브금 끄기' : '브금 켜기'; b.setAttribute('aria-pressed', on); };
+  const show = () => { soundIcon(b, 'note', on, '브금'); };
   const tick = () => { if (ctx.state !== 'running') return; if (next < ctx.currentTime) next = ctx.currentTime + .08; while (next < ctx.currentTime + 1) next += BGM.bar(ctx, out, n++, next); };
   const set = v => { on = v; show(); if (v) { if (!ctx) { ctx = new (window.AudioContext || webkitAudioContext)(); out = ctx.createGain(); const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 5200; out.gain.value = 1.1; out.connect(f).connect(ctx.destination); } ctx.resume().then(tick); clearInterval(timer); timer = setInterval(tick, 250); } else { clearInterval(timer); ctx?.suspend(); } };
   b.onclick = () => set(!on); show();

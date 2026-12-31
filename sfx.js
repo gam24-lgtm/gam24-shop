@@ -1,5 +1,13 @@
 /* 효과음. 음원 파일 없이 브라우저가 직접 내는 8비트 소리. 소리를 바꾸려면 SFX 표만 고치면 된다
    n(시작 음높이, 끝 음높이, 언제, 길이, 모양, 크기) = 음 / z(언제, 길이, 크기, 낮은 소리부터 자를 높이) = 바람·물 같은 잡음 */
+/* 소리 버튼 도트 아이콘. 켜지면 초록, 꺼지면 회색에 빨간 X */
+function soundIcon(b, kind, on, name) {
+  const M = { note: ['....#####', '....#####', '....#...#', '....#...#', '....#...#', '.####.###', '#########', '.##...##.'], horn: ['...#.....', '..##...#.', '####.#..#', '####..#.#', '####..#.#', '####.#..#', '..##...#.', '...#.....'] }[kind];
+  const c = document.createElement('canvas'); c.width = c.height = 17; const x = c.getContext('2d'); x.fillStyle = '#0c0810'; x.fillRect(1, 0, 15, 17); x.fillRect(0, 1, 17, 15);
+  x.fillStyle = on ? '#4be05c' : '#b3a6a8'; M.forEach((l, j) => [...l].forEach((k, i) => { if (k === '#' && (on || kind !== 'horn' || i < 4)) x.fillRect(4 + i, 4 + j, 1, 1); }));
+  if (!on) { x.fillStyle = '#ff4a55'; for (let i = 0; i < 4; i++) { x.fillRect(10 + i, 9 + i, 1, 1); x.fillRect(13 - i, 9 + i, 1, 1); } }
+  b.replaceChildren(c); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', name); b.title = name + (on ? ' 끄기' : ' 켜기');
+}
 const SFX = {
   /* 버튼 */
   tap: (n) => n(620, 760, 0, .05, 'square', .10), back: (n) => n(560, 380, 0, .07, 'square', .10), err: (n) => { n(200, 190, 0, .09, 'square', .12); n(160, 150, .1, .14, 'square', .12); },
@@ -26,7 +34,7 @@ const sfx = (() => {
       if (!buf) { buf = c.createBuffer(1, c.sampleRate, c.sampleRate); const x = buf.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; } const s = c.createBufferSource(), f = c.createBiquadFilter(); t += t0; s.buffer = buf; s.loop = true; f.type = 'highpass'; f.frequency.value = hp; s.connect(f).connect(env(t, d, v)); s.start(t); s.stop(t + d + .01); });
   };
   const say = (name, vol) => { if (!on || !SFX[name] || ctx?.state !== 'running' || document.hidden) return; const t = performance.now(); if (name === 'voice') { if (t - last < 60) return; last = t; } play(name, vol); };
-  say.play = play; const b = document.getElementById('sfx'), show = () => { b.textContent = on ? '효과음 끄기' : '효과음 켜기'; b.setAttribute('aria-pressed', on); }; show();
+  say.play = play; const b = document.getElementById('sfx'), show = () => { soundIcon(b, 'horn', on, '효과음'); }; show();
   b.onclick = () => { on = !on; try { localStorage.setItem('gam24sfx', on ? '1' : '0'); } catch { } show(); say('tap'); };
   /* 브라우저는 손님이 한 번 누른 다음부터 소리를 허락한다 */
   addEventListener('click', e => {
