@@ -250,7 +250,7 @@ function drawGag(t) {
     GAG[gag.k][1](calm ? d * .45 : e, ...hole);
   }
   if (!bub2.hidden) { const w = bub2.offsetWidth / 2 + 4; bub2.style.left = Math.max(w, ((W >> 1) - 17) * S) + 'px'; bub2.style.top = Math.max(bub2.offsetHeight + 4, (H - 38 - lift - (mood === 'small' ? 30 : mood === 'stomp' ? 56 : mood === 'flop' ? 70 : 52)) * S) + 'px'; }
-  if (!bub.hidden) { const w = bub.offsetWidth / 2 + 4; bub.style.left = Math.max(w, Math.min(W * S - w, hole[0] * S)) + 'px'; bub.style.top = Math.max(bub.offsetHeight + 4, (hole[1] - 7) * S) + 'px'; }
+  if (!bub.hidden) { const w = bub.offsetWidth / 2 + 4; bub.style.left = Math.max(w, Math.min($('snd').offsetLeft - w, hole[0] * S)) + 'px'; bub.style.top = Math.max(bub.offsetHeight + 4, (hole[1] - 7) * S) + 'px'; }
 }
 let last = 0; const loop = t => { requestAnimationFrame(loop); if (t - last > (calm ? 200 : 70)) { last = t; frame(t); } };
 
